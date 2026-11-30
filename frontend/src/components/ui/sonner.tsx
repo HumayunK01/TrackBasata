@@ -27,7 +27,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           </span>
         ),
         info: (
-          <span className="size-6 rounded-lg bg-slate-500/10 dark:bg-white/[0.08] border border-slate-400/25 dark:border-white/[0.12] flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0">
+          <span className="size-6 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground/85 shrink-0">
             <Info className="size-3.5" strokeWidth={2.1} />
           </span>
         ),

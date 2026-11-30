@@ -12,9 +12,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useCategories, type Category } from "@/hooks/useCategories";
 import { useUpsertLog, useDailyLogs } from "@/hooks/useDailyLogs";
-import { isoDate, totalForLog, isWeekend, type DailyLog } from "@/types/log";
+import { isoDate, formatTableDate, totalForLog, isWeekend, type DailyLog } from "@/types/log";
 import { FigHeader, EmptyState } from "@/components/ar/industrial";
-import { RotateCcw, Hash, Plus, RefreshCw, AlertTriangle } from "@/components/ui/icons";
+import { RotateCcw, Hash, Plus, RefreshCw, AlertTriangle, Copy, Check } from "@/components/ui/icons";
 import { supabase, getUserId } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useAnimatedNumber } from "@/hooks/useAnimatedNumber";
@@ -37,6 +37,25 @@ const SELECTED_KEY = "counter_selected_keys";
 const COUNTS_DATE_KEY = "counter_counts_date";
 const COUNTS_DIRTY_KEY = "counter_dirty";
 const PENDING_RESCUE_KEY = "counter_pending_rescue";
+
+const HIDDEN_DAILY_LOG_COLUMNS = new Set([
+  "workedonng",
+  "ng",
+  "patientchartcreated",
+  "ptchart",
+  "workedonfilingfailed",
+  "filingfailed",
+  "failed",
+]);
+
+function isHiddenShareColumn(c: Pick<Category, "key" | "short" | "label">): boolean {
+  const norm = (s?: string) => (s ?? "").toLowerCase().replace(/[\s_-]+/g, "");
+  return (
+    HIDDEN_DAILY_LOG_COLUMNS.has(norm(c.key)) ||
+    HIDDEN_DAILY_LOG_COLUMNS.has(norm(c.short)) ||
+    HIDDEN_DAILY_LOG_COLUMNS.has(norm(c.label))
+  );
+}
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -147,6 +166,8 @@ export default function CounterPage() {
   const [overwriteOpen, setOverwriteOpen] = useState(false);
   const [reducedList, setReducedList] = useState<{ label: string; from: number; to: number }[] | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [copiedToday, setCopiedToday] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Cross-device persistence & anti-data-loss tracking
   const hydratedRef = useRef(false);
@@ -371,6 +392,7 @@ export default function CounterPage() {
   useEffect(() => {
     return () => {
       if (broadcastTimerRef.current) clearTimeout(broadcastTimerRef.current);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
 
@@ -422,6 +444,65 @@ export default function CounterPage() {
       return todayIso;
     }
   }, [todayIso]);
+
+  const shareableRows = useMemo(() => {
+    return categories.reduce<Array<[string, string]>>((acc, c) => {
+      if (isHiddenShareColumn(c) && !selectedKeys.includes(c.key)) return acc;
+      const val = hydratedRef.current
+        ? counts[c.key] ?? 0
+        : Math.max(counts[c.key] ?? 0, todayLog?.counts?.[c.key] ?? 0);
+      if (val > 0) {
+        acc.push([c.label, String(val).padStart(2, "0")]);
+      }
+      return acc;
+    }, []);
+  }, [categories, counts, todayLog, selectedKeys]);
+
+  const handleCopyDailyCount = useCallback(() => {
+    if (shareableRows.length === 0) return;
+
+    const rows: Array<[string, string]> = [
+      ["Date", formatTableDate(todayIso)],
+      ...shareableRows,
+    ];
+
+    const tdStyle = "border:1px solid #444;padding:4px 12px;text-align:left;";
+    const thStyle = `${tdStyle}font-weight:600;background:#1e2130;color:#e2e8f0;`;
+    const html = `<table style="border-collapse:collapse;font-family:sans-serif;font-size:13px;">${rows
+      .map(
+        ([k, v]) =>
+          `<tr><td style="${thStyle}">${k}</td><td style="${tdStyle}">${v}</td></tr>`
+      )
+      .join("")}</table>`;
+    const plain = rows.map(([k, v]) => `${k}\t${v}`).join("\n");
+
+    const onCopied = () => {
+      setCopiedToday(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedToday(false), 1800);
+      toast.success("Today's count copied to clipboard");
+    };
+
+    const onFail = () => {
+      toast.error("Couldn't copy to clipboard");
+    };
+
+    if (navigator.clipboard && window.ClipboardItem) {
+      navigator.clipboard
+        .write([
+          new ClipboardItem({
+            "text/html": new Blob([html], { type: "text/html" }),
+            "text/plain": new Blob([plain], { type: "text/plain" }),
+          }),
+        ])
+        .then(onCopied)
+        .catch(() => {
+          navigator.clipboard.writeText(plain).then(onCopied).catch(onFail);
+        });
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(plain).then(onCopied).catch(onFail);
+    }
+  }, [shareableRows, todayIso]);
 
   const counterGridClass = useMemo(() => {
     const len = activeCategories.length;
@@ -965,12 +1046,43 @@ export default function CounterPage() {
                   </Button>
                 )}
 
+                {/* Copy / Share Today's Count */}
+                <button
+                  type="button"
+                  onClick={handleCopyDailyCount}
+                  disabled={shareableRows.length === 0}
+                  title={
+                    shareableRows.length > 0
+                      ? "Copy today's count table to paste in Teams, Excel, or email"
+                      : "Count at least 1 document today to share"
+                  }
+                  aria-label="Copy today's daily count"
+                  className={cn(
+                    "h-7 px-3 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs active:scale-[0.97] transition-[transform,background-color,color,opacity] duration-150 cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none",
+                    copiedToday
+                      ? "bg-emerald-700 dark:bg-emerald-500 text-white"
+                      : "bg-primary hover:bg-primary/90 text-primary-foreground"
+                  )}
+                >
+                  {copiedToday ? (
+                    <>
+                      <Check className="size-3.5 shrink-0" strokeWidth={2.4} />
+                      <span>Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="size-3.5 shrink-0" />
+                      <span>Copy Count</span>
+                    </>
+                  )}
+                </button>
+
                 {/* Reset button */}
                 <Button
                   variant="ghost"
                   size="sm"
                   aria-label="Reset counter"
-                  className="h-7 px-2.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                  className="h-7 px-2.5 rounded-xl text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
                   onClick={() => setResetOpen(true)}
                   disabled={total === 0 && activeCategories.length === 0}
                 >

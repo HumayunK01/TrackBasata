@@ -992,10 +992,10 @@
   border-radius: 14px !important;
   gap: 10px !important;
   align-items: center !important;
-  background: rgba(255, 255, 255, 0.95) !important;
+  background: hsl(var(--card) / 0.96) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
-  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  border: 1px solid hsl(var(--border)) !important;
   color: hsl(var(--foreground)) !important;
   box-shadow:
     0 12px 28px -8px rgba(15, 23, 42, 0.12),
@@ -1004,11 +1004,11 @@
 
 html.dark [data-sonner-toast][data-styled="true"],
 [data-sonner-toaster][data-theme="dark"] [data-sonner-toast][data-styled="true"] {
-  background: rgba(22, 30, 46, 0.94) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: hsl(var(--card) / 0.96) !important;
+  border: 1px solid hsl(var(--border)) !important;
   box-shadow:
-    0 16px 36px -8px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+    0 16px 36px -8px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
 }
 
 [data-sonner-toast][data-styled="true"][data-type="error"] {

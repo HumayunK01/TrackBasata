@@ -286,8 +286,8 @@ export function QuickLinksSlider() {
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 28, scale: 0.96 }}
             animate={reduceMotion ? { opacity: 1 } : { opacity: 1, x: 0, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 28, scale: 0.96 }}
-            transition={reduceMotion ? { duration: 0.1 } : { duration: 0.2, ease: EASE_OUT }}
-            className="pointer-events-auto mr-2.5 flex flex-col items-center gap-1.5 rounded-2xl border border-border/75 dark:border-white/[0.11] bg-card/95 dark:bg-[#161F31]/95 backdrop-blur-xl p-1.5 shadow-[0_12px_28px_-8px_rgba(15,23,42,0.14),0_2px_6px_-1px_rgba(15,23,42,0.05)] dark:shadow-[0_16px_36px_-8px_rgba(0,0,0,0.55)]"
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.2, ease: EASE_OUT }}
+            className="pointer-events-auto mr-2.5 flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card/95 backdrop-blur-xl p-1.5 shadow-[0_12px_28px_-8px_rgba(15,23,42,0.14),0_2px_6px_-1px_rgba(15,23,42,0.05)] dark:shadow-[0_16px_36px_-8px_rgba(0,0,0,0.65)]"
           >
             {QUICK_LINKS.map((link) => (
               <a
@@ -298,8 +298,8 @@ export function QuickLinksSlider() {
                 aria-label={`Open ${link.label}`}
                 className={cn(
                   "group relative size-9 rounded-xl flex items-center justify-center",
-                  "bg-muted/35 dark:bg-white/[0.04] hover:bg-muted/85 dark:hover:bg-white/[0.1]",
-                  "border border-transparent hover:border-border/80 dark:hover:border-white/[0.14]",
+                  "bg-muted/70 hover:bg-secondary",
+                  "border border-border/50 hover:border-border",
                   "transition-[transform,background-color,border-color] duration-150",
                   "hover:scale-[1.06] active:scale-[0.93] cursor-pointer outline-none focus-visible:border-primary"
                 )}
@@ -309,7 +309,7 @@ export function QuickLinksSlider() {
                 {/* Floating Left-Side Label Tooltip */}
                 <span
                   role="tooltip"
-                  className="pointer-events-none absolute right-full mr-2.5 top-1/2 -translate-y-1/2 whitespace-nowrap inline-flex items-center gap-1 rounded-lg bg-white dark:bg-[#161F31] text-slate-900 dark:text-foreground border border-slate-200/90 dark:border-white/[0.12] px-2.5 py-1 text-[11px] font-medium shadow-[0_6px_18px_-4px_rgba(15,23,42,0.12)] dark:shadow-md opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-[opacity,transform] duration-150"
+                  className="pointer-events-none absolute right-full mr-2.5 top-1/2 -translate-y-1/2 whitespace-nowrap inline-flex items-center gap-1 rounded-lg bg-white dark:bg-popover text-slate-900 dark:text-popover-foreground border border-slate-200/90 dark:border-border px-2.5 py-1 text-[11px] font-medium shadow-[0_6px_18px_-4px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_24px_-4px_rgba(0,0,0,0.65)] opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-[opacity,transform] duration-150"
                 >
                   <span>{link.label}</span>
                   <ArrowUpRight className="size-3 text-slate-500 dark:text-muted-foreground" strokeWidth={2} />
@@ -318,14 +318,14 @@ export function QuickLinksSlider() {
             ))}
 
             {/* Subtle Separator & Collapse Trigger */}
-            <div className="w-5 h-px bg-border/60 dark:bg-white/[0.09] my-0.5" aria-hidden="true" />
+            <div className="w-5 h-px bg-border my-0.5" aria-hidden="true" />
 
             <button
               type="button"
               onClick={() => toggleOpen(false)}
               title="Hide quick links"
               aria-label="Hide quick links"
-              className="size-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/75 dark:hover:bg-white/[0.08] active:scale-[0.92] transition-[transform,background-color,color] duration-150 cursor-pointer outline-none focus-visible:text-foreground"
+              className="size-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted active:scale-[0.92] transition-[transform,background-color,color] duration-150 cursor-pointer outline-none focus-visible:text-foreground"
             >
               <ChevronRight className="size-3.5" strokeWidth={2} />
             </button>
@@ -355,10 +355,10 @@ export function QuickLinksSlider() {
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 16 }}
             transition={reduceMotion ? { duration: 0.1 } : { duration: 0.18, ease: EASE_OUT }}
             className={cn(
-              "pointer-events-auto group relative w-8 hover:w-9 h-14 rounded-l-2xl border border-r-0 backdrop-blur-xl flex items-center justify-center text-foreground shadow-[0_10px_24px_-6px_rgba(15,23,42,0.16)] dark:shadow-[0_12px_28px_-6px_rgba(0,0,0,0.6)] transition-[width,border-color,background-color] duration-150 touch-none outline-none",
+              "pointer-events-auto group relative w-8 hover:w-9 h-14 rounded-l-2xl border border-r-0 backdrop-blur-xl flex items-center justify-center text-foreground shadow-[0_10px_24px_-6px_rgba(15,23,42,0.16)] dark:shadow-[0_12px_28px_-6px_rgba(0,0,0,0.65)] transition-[width,border-color,background-color] duration-150 touch-none outline-none",
               isDragging
-                ? "cursor-grabbing w-9 border-primary bg-card dark:bg-[#1A253B]"
-                : "cursor-grab border-primary/35 hover:border-primary/60 bg-card/95 dark:bg-[#161F31]/95"
+                ? "cursor-grabbing w-9 border-primary bg-secondary"
+                : "cursor-grab border-border hover:border-primary/55 bg-card/95"
             )}
           >
             <ChevronLeft
@@ -373,7 +373,7 @@ export function QuickLinksSlider() {
             <span
               role="tooltip"
               className={cn(
-                "pointer-events-none absolute right-full mr-2.5 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-lg bg-white dark:bg-[#161F31] text-slate-900 dark:text-foreground border border-slate-200/90 dark:border-white/[0.12] px-2.5 py-1 text-[11px] font-medium shadow-[0_6px_18px_-4px_rgba(15,23,42,0.12)] dark:shadow-md opacity-0 translate-x-1 transition-[opacity,transform] duration-150",
+                "pointer-events-none absolute right-full mr-2.5 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-lg bg-white dark:bg-popover text-slate-900 dark:text-popover-foreground border border-slate-200/90 dark:border-border px-2.5 py-1 text-[11px] font-medium shadow-[0_6px_18px_-4px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_24px_-4px_rgba(0,0,0,0.65)] opacity-0 translate-x-1 transition-[opacity,transform] duration-150",
                 !isDragging && "group-hover:opacity-100 group-hover:translate-x-0"
               )}
             >
