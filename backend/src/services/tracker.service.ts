@@ -69,6 +69,87 @@ export function formatDateTime(iso: string | null | undefined): string {
   return d.toISOString().replace("T", " ").substring(0, 19);
 }
 
+export function resolveWorkerDisplayName(input: {
+  profileFirstName?: string | null;
+  profileLastName?: string | null;
+  metaFirstName?: string | null;
+  metaLastName?: string | null;
+  metaFullName?: string | null;
+  email?: string | null;
+}): string {
+  const fromProfile = `${input.profileFirstName ?? ""} ${input.profileLastName ?? ""}`.trim();
+  if (fromProfile) return fromProfile;
+
+  const fromMetaParts = `${input.metaFirstName ?? ""} ${input.metaLastName ?? ""}`.trim();
+  if (fromMetaParts) return fromMetaParts;
+
+  const fromMetaFull = (input.metaFullName ?? "").trim();
+  if (fromMetaFull) return fromMetaFull;
+
+  const emailLocal = (input.email ?? "").split("@")[0]?.trim();
+  if (emailLocal) {
+    return emailLocal
+      .split(/[._-]+/)
+      .filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+  }
+
+  return "";
+}
+
+/**
+ * Returns a safe id -> displayName map for all workspace members using the
+ * service-role client so non-admin accounts on shared Tracker/Overtime views
+ * always see real coworker names instead of "Staff", even when RLS restricts
+ * direct `public.profiles` reads or a profile row has blank name fields.
+ */
+export async function getWorkerProfilesMap(): Promise<Record<string, string>> {
+  const map: Record<string, string> = {};
+
+  const [{ data: profiles, error: profilesError }, authResult] = await Promise.all([
+    supabaseAdmin.from("profiles").select("id, first_name, last_name"),
+    supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 }).catch(() => null),
+  ]);
+
+  if (profilesError && !authResult?.data?.users) {
+    throw profilesError;
+  }
+
+  const profileById = new Map<string, { first_name: string | null; last_name: string | null }>();
+  for (const p of profiles ?? []) {
+    profileById.set(p.id, { first_name: p.first_name, last_name: p.last_name });
+    const name = resolveWorkerDisplayName({
+      profileFirstName: p.first_name,
+      profileLastName: p.last_name,
+    });
+    if (name) map[p.id] = name;
+  }
+
+  for (const u of authResult?.data?.users ?? []) {
+    const prof = profileById.get(u.id);
+    const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
+    const name = resolveWorkerDisplayName({
+      profileFirstName: prof?.first_name,
+      profileLastName: prof?.last_name,
+      metaFirstName: typeof meta.first_name === "string" ? meta.first_name : null,
+      metaLastName: typeof meta.last_name === "string" ? meta.last_name : null,
+      metaFullName:
+        typeof meta.full_name === "string"
+          ? meta.full_name
+          : typeof meta.name === "string"
+            ? meta.name
+            : null,
+      email: u.email ?? null,
+    });
+    if (name) {
+      map[u.id] = name;
+    }
+  }
+
+  return map;
+}
+
 export async function exportTrackerData(
   userId: string,
   query: TrackerExportQuery

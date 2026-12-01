@@ -1,5 +1,5 @@
 import { createApp } from "../dist/app.js";
-import { escapeCSVCell, getStatusGroup, displayStatus, formatMMDDYYYY, generate10RandomDigits, getTrackerFilename } from "../dist/services/tracker.service.js";
+import { escapeCSVCell, getStatusGroup, displayStatus, formatMMDDYYYY, generate10RandomDigits, getTrackerFilename, resolveWorkerDisplayName } from "../dist/services/tracker.service.js";
 
 async function main() {
   console.log("=== RUNNING TRACKER EXPORT UNIT & ENDPOINT TESTS ===");
@@ -68,7 +68,19 @@ async function main() {
   }
   console.log("✅ escapeCSVCell helper tests passed");
 
-  // 4. Test unauthorized request rejects with 401
+  // 5. Test resolveWorkerDisplayName across profile, metadata, and email fallbacks
+  if (resolveWorkerDisplayName({ profileFirstName: "Humayun", profileLastName: "Khan", email: "other@example.com" }) !== "Humayun Khan") {
+    throw new Error("Failed: resolveWorkerDisplayName should prioritize profile first/last name");
+  }
+  if (resolveWorkerDisplayName({ profileFirstName: "", profileLastName: "", metaFirstName: "Sarah", metaLastName: "Connor" }) !== "Sarah Connor") {
+    throw new Error("Failed: resolveWorkerDisplayName should fall back to auth user_metadata first/last name");
+  }
+  if (resolveWorkerDisplayName({ profileFirstName: "", profileLastName: "", email: "humayun.khan@basata.ai" }) !== "Humayun Khan") {
+    throw new Error("Failed: resolveWorkerDisplayName should humanize email local part when profile/meta names are blank");
+  }
+  console.log("✅ resolveWorkerDisplayName fallback tests passed");
+
+  // 6. Test unauthorized requests reject with 401
   const app = createApp();
   const server = app.listen(5096, "0.0.0.0", async () => {
     try {
@@ -78,7 +90,13 @@ async function main() {
       if (res.status !== 401 || data.error?.code !== "UNAUTHORIZED") {
         throw new Error("Expected 401 UNAUTHORIZED for unauthenticated tracker export");
       }
-      console.log("✅ Unauthenticated tracker export correctly rejected with 401");
+
+      const profRes = await fetch("http://127.0.0.1:5096/api/v1/tracker/profiles");
+      const profData = await profRes.json();
+      if (profRes.status !== 401 || profData.error?.code !== "UNAUTHORIZED") {
+        throw new Error("Expected 401 UNAUTHORIZED for unauthenticated tracker profiles directory");
+      }
+      console.log("✅ Unauthenticated tracker export & profiles endpoints rejected with 401");
       console.log("🎉 All tracker export backend tests passed successfully!");
     } catch (err) {
       console.error("❌ Test failed:", err);

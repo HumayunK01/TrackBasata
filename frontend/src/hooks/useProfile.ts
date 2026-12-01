@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { api } from "@/lib/api";
 
 export interface Profile {
   id: string;
@@ -83,7 +84,11 @@ export function useUpdateProfile() {
         .upsert({ id: user!.id, ...updates, updated_at: new Date().toISOString() });
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["profile", user?.id] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["profile", user?.id] });
+      qc.invalidateQueries({ queryKey: ["profiles_map"] });
+      qc.invalidateQueries({ queryKey: ["team_profiles"] });
+    },
   });
 }
 
@@ -98,28 +103,74 @@ export function useUpdateDailyGoal() {
         .eq("id", user!.id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["profile", user?.id] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["profile", user?.id] });
+      qc.invalidateQueries({ queryKey: ["profiles_map"] });
+      qc.invalidateQueries({ queryKey: ["team_profiles"] });
+    },
   });
 }
 
 export function useProfilesMap() {
   const { user } = useAuth();
   return useQuery<Record<string, string>>({
-    queryKey: ["profiles_map"],
+    // Keyed by v2 + user?.id so stale single-user or empty persisted maps are discarded
+    queryKey: ["profiles_map", "v2", user?.id],
     enabled: !!user,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
+      const map: Record<string, string> = {};
+
+      // 1. Primary: backend service-role directory (bypasses per-user profiles RLS
+      //    and resolves auth metadata / email fallbacks for every coworker).
+      try {
+        const apiMap = await api.get<Record<string, string>>("/tracker/profiles");
+        if (apiMap && typeof apiMap === "object") {
+          for (const [id, name] of Object.entries(apiMap)) {
+            if (typeof name === "string" && name.trim()) {
+              map[id] = name.trim();
+            }
+          }
+          if (Object.keys(map).length > 0) {
+            return map;
+          }
+        }
+      } catch {
+        // Fall through to Supabase RPC / direct table query when running without backend
+      }
+
+      // 2. Secondary: SECURITY DEFINER RPC (works even when direct profiles RLS is restricted)
+      try {
+        const { data: rpcRows, error: rpcError } = await (supabase.rpc as unknown as (
+          fn: string,
+        ) => Promise<{ data: Array<{ id: string; display_name: string | null }> | null; error: unknown }>)(
+          "get_worker_profiles",
+        );
+        if (!rpcError && Array.isArray(rpcRows)) {
+          for (const r of rpcRows) {
+            const cleaned = (r.display_name ?? "").trim();
+            if (r.id && cleaned) map[r.id] = cleaned;
+          }
+          if (Object.keys(map).length > 0) {
+            return map;
+          }
+        }
+      } catch {
+        // Fall through to direct profiles select
+      }
+
+      // 3. Fallback: direct public.profiles select
       const { data, error } = await supabase
         .from("profiles")
         .select("id, first_name, last_name");
       if (error) {
-        console.error("Failed to load profiles map:", error);
-        return {};
+        throw error;
       }
-      const map: Record<string, string> = {};
       for (const p of data ?? []) {
         const fullName = `${p.first_name || ""} ${p.last_name || ""}`.trim();
-        map[p.id] = fullName || "Unknown";
+        if (fullName) {
+          map[p.id] = fullName;
+        }
       }
       return map;
     },

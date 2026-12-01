@@ -2,7 +2,16 @@ import { Response } from "express";
 import { AuthenticatedRequest } from "../types/auth.js";
 import { TrackerExportQuerySchema } from "../types/tracker.js";
 import * as trackerService from "../services/tracker.service.js";
-import { sendError } from "../utils/response.js";
+import { sendError, sendSuccess } from "../utils/response.js";
+
+export async function getWorkerProfiles(req: AuthenticatedRequest, res: Response) {
+  if (!req.user) {
+    return sendError(res, "Unauthorized", 401, "UNAUTHORIZED");
+  }
+
+  const map = await trackerService.getWorkerProfilesMap();
+  return sendSuccess(res, map);
+}
 
 export async function exportTracker(req: AuthenticatedRequest, res: Response) {
   if (!req.user) {
