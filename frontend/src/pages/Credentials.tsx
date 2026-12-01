@@ -68,6 +68,7 @@ import {
   X,
 } from "@/components/ui/icons";
 import { toast } from "sonner";
+import { Shimmer } from "@/components/ui/shimmer";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { CredentialCardItem } from "@/components/ar/credentials/CredentialCardItem";
@@ -1286,20 +1287,43 @@ const CredentialsPage = () => {
               className="space-y-6"
             >
               {isLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="rounded-2xl border border-border/55 bg-card/60 p-4 space-y-3">
-                      <div className="flex items-center gap-3">
-                        <div className="size-9 rounded-xl bg-muted/40 animate-pulse" />
-                        <div className="space-y-1.5 flex-1">
-                          <div className="h-4 bg-muted/40 animate-pulse rounded w-1/2" />
-                          <div className="h-3 bg-muted/30 animate-pulse rounded w-2/3" />
+                <Shimmer loading>
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                    {[
+                      "NextGen EHR Portal",
+                      "AthenaOne Clinical",
+                      "Sharecare ROI Gateway",
+                      "Banner Health Records",
+                      "HonorHealth Provider Link",
+                      "Abrazo Medical Records",
+                    ].map((title) => (
+                      <div
+                        key={title}
+                        className="rounded-2xl border border-border/65 bg-card p-4 space-y-3.5"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="space-y-1">
+                            <h3 className="text-sm font-bold">{title}</h3>
+                            <span className="inline-block text-[10px] font-medium px-2 py-0.5 rounded-md">
+                              Shared Portal
+                            </span>
+                          </div>
+                          <span className="size-7 rounded-lg shrink-0" />
+                        </div>
+                        <div className="space-y-2">
+                          <div className="rounded-xl border border-border/55 px-3 py-2 flex items-center justify-between text-xs font-mono">
+                            <span>intake@phoenixheart.com</span>
+                            <span>Copy</span>
+                          </div>
+                          <div className="rounded-xl border border-border/55 px-3 py-2 flex items-center justify-between text-xs font-mono">
+                            <span>••••••••••••</span>
+                            <span>Copy</span>
+                          </div>
                         </div>
                       </div>
-                      <div className="h-[72px] bg-muted/25 animate-pulse rounded-xl w-full" />
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                </Shimmer>
               ) : filtered.length === 0 ? (
                 <div className="rounded-2xl border border-border/55 bg-card/50">
                   <EmptyState

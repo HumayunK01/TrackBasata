@@ -1,13 +1,14 @@
 import { Suspense, useEffect } from "react";
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
-import { SkeletonTheme } from "react-loading-skeleton";
 import { toast } from "sonner";
 import { Toaster as Sonner } from "@/components/ui/sonner";
+import { AppShimmerProvider } from "@/components/ui/shimmer";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AuthGuard } from "@/components/ar/AuthGuard";
 import { AppLayout } from "@/components/ar/AppLayout";
+import { RouteSkeletonFallback } from "@/components/ar/RouteSkeletonFallback";
 import { ThemeProvider } from "@/components/ar/ThemeProvider";
 import "lenis/dist/lenis.css";
 import {
@@ -94,7 +95,7 @@ const RootRedirect = () => {
 
 const App = () => (
   <ThemeProvider>
-    <SkeletonTheme baseColor="hsl(var(--skeleton-base))" highlightColor="hsl(var(--skeleton-highlight))">
+    <AppShimmerProvider>
         <QueryClientProvider client={queryClient}>
           <TooltipProvider>
             <Sonner />
@@ -102,13 +103,7 @@ const App = () => (
               <SidebarProvider>
                 <AuthGuard>
                   <TitleSync />
-                  <Suspense
-                    fallback={
-                      <div className="flex-1 flex items-center justify-center text-sm text-foreground font-mono uppercase tracking-[0.2em]">
-                        Loading…
-                      </div>
-                    }
-                  >
+                  <Suspense fallback={<RouteSkeletonFallback standalone />}>
                     <Routes>
                       {/* Standalone Legal & Compliance Transparency Routes */}
                       <Route path="/privacy" element={<PrivacyPolicyPage />} />
@@ -140,7 +135,7 @@ const App = () => (
             </BrowserRouter>
           </TooltipProvider>
         </QueryClientProvider>
-      </SkeletonTheme>
+    </AppShimmerProvider>
   </ThemeProvider>
 );
 

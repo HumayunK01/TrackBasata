@@ -49,7 +49,7 @@ import {
   getHelpForEvent,
   type Log,
 } from "@/components/ui/interactive-logs-table";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
 import { cn } from "@/lib/utils";
 import {
   AlertDialog,
@@ -895,21 +895,49 @@ export default function TeamPage() {
 
           {/* 4. Main Members Listing (Cards or Table) */}
           {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="bg-card border border-border/50 rounded-xl p-5 space-y-4">
-                  <div className="flex items-center gap-3">
-                    <Skeleton circle width={44} height={44} />
-                    <div className="flex-1 space-y-1.5">
-                      <Skeleton width="60%" height={16} />
-                      <Skeleton width="40%" height={12} />
-                    </div>
-                  </div>
-                  <Skeleton height={52} className="rounded-lg" />
-                  <Skeleton height={20} width="50%" />
+            <Shimmer loading>
+              {viewMode === "table" ? (
+                <TeamTableView
+                  members={[
+                    { id: "sk-1", first_name: "Sarah", last_name: "Mitchell", role: "admin", daily_goal: 120, daysWorked: 22, totalDocs: 2640, avg: 120, logCount: 22 },
+                    { id: "sk-2", first_name: "David", last_name: "Chen", role: "user", daily_goal: 110, daysWorked: 21, totalDocs: 2310, avg: 110, logCount: 21 },
+                    { id: "sk-3", first_name: "Elena", last_name: "Rodriguez", role: "user", daily_goal: 115, daysWorked: 20, totalDocs: 2180, avg: 109, logCount: 20 },
+                    { id: "sk-4", first_name: "Marcus", last_name: "Vance", role: "user", daily_goal: 100, daysWorked: 19, totalDocs: 1940, avg: 102, logCount: 19 },
+                    { id: "sk-5", first_name: "Priya", last_name: "Patel", role: "user", daily_goal: 110, daysWorked: 18, totalDocs: 1820, avg: 101, logCount: 18 },
+                  ]}
+                  logsByUser={new Map()}
+                  currentUserId={undefined}
+                  today={today}
+                  topDocsMax={2640}
+                  onSelectMember={() => {}}
+                  onToggleRole={() => {}}
+                  onToggleDisabled={() => {}}
+                  onDeleteRequest={() => {}}
+                />
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {[
+                    { id: "sk-1", first_name: "Sarah", last_name: "Mitchell", role: "admin" as const, daily_goal: 120, daysWorked: 22, totalDocs: 2640, avg: 120, logCount: 22 },
+                    { id: "sk-2", first_name: "David", last_name: "Chen", role: "user" as const, daily_goal: 110, daysWorked: 21, totalDocs: 2310, avg: 110, logCount: 21 },
+                    { id: "sk-3", first_name: "Elena", last_name: "Rodriguez", role: "user" as const, daily_goal: 115, daysWorked: 20, totalDocs: 2180, avg: 109, logCount: 20 },
+                    { id: "sk-4", first_name: "Marcus", last_name: "Vance", role: "user" as const, daily_goal: 100, daysWorked: 19, totalDocs: 1940, avg: 102, logCount: 19 },
+                    { id: "sk-5", first_name: "Priya", last_name: "Patel", role: "user" as const, daily_goal: 110, daysWorked: 18, totalDocs: 1820, avg: 101, logCount: 18 },
+                    { id: "sk-6", first_name: "Jordan", last_name: "Brooks", role: "user" as const, daily_goal: 100, daysWorked: 17, totalDocs: 1680, avg: 99, logCount: 17 },
+                  ].map((m, idx) => (
+                    <TeamMemberCard
+                      key={m.id}
+                      member={m}
+                      isMe={false}
+                      rank={idx + 1}
+                      relativePercent={Math.round((m.totalDocs / 2640) * 100)}
+                      onSelect={() => {}}
+                      onToggleRole={() => {}}
+                      onDeleteRequest={() => {}}
+                    />
+                  ))}
                 </div>
-              ))}
-            </div>
+              )}
+            </Shimmer>
           ) : profiles.length === 0 ? (
             <EmptyState icon={Users} title="No Team Members Found" hint="Invite team members to begin tracking." />
           ) : filteredMembers.length === 0 ? (
@@ -1249,9 +1277,18 @@ export default function TeamPage() {
             </div>
 
             {auditLoading ? (
-              <div className="space-y-2">
-                <Skeleton height={44} count={4} />
-              </div>
+              <Shimmer loading>
+                <InteractiveLogsTable
+                  title={`${memberName} · Audit Trail`}
+                  subtitle="Loading recorded events..."
+                  logs={[
+                    { id: "sk-log-1", timestamp: "2026-04-12T14:22:00Z", level: "info", service: "daily_logs", message: "Updated daily log counts for 2026-04-12", status: "updated", tags: ["daily_logs"], actor: memberName },
+                    { id: "sk-log-2", timestamp: "2026-04-12T11:08:00Z", level: "info", service: "faxed_back", message: "Recorded faxed-back clinical packet", status: "created", tags: ["faxed_back"], actor: memberName },
+                    { id: "sk-log-3", timestamp: "2026-04-11T16:45:00Z", level: "info", service: "categories", message: "Adjusted category display order", status: "updated", tags: ["categories"], actor: memberName },
+                    { id: "sk-log-4", timestamp: "2026-04-11T09:15:00Z", level: "info", service: "auth", message: "Signed into workspace session", status: "active", tags: ["auth"], actor: memberName },
+                  ]}
+                />
+              </Shimmer>
             ) : selectedAudit.length === 0 ? (
               <div className="p-8 text-center text-xs text-muted-foreground border border-border/60 rounded-2xl bg-card shadow-xs">
                 No audit activity logged for {memberName} yet.

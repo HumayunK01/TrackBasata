@@ -17,7 +17,7 @@ import { isoDate, formatTableDate, isWeekend, totalForLog, groupDailyLogs } from
 import { FigHeader, EmptyState } from "@/components/ar/industrial";
 import { downloadCSV, downloadJSON, downloadPDF, formatUSDate } from "@/lib/log-utils";
 import { Download, FileJson, FileText, FileType, ChevronDown, CalendarRange, CalendarDays } from "@/components/ui/icons";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
 import { colorForKey } from "@/lib/cat-colors";
 import { cn } from "@/lib/utils";
 
@@ -468,31 +468,43 @@ const ReportPage = () => {
 
           {/* ── Content Sections ── */}
           {isLoading ? (
-            <div className="space-y-6">
-              <section>
-                <FigHeader title="Overview Summary" />
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="rounded-2xl border border-border/65 bg-card/80 p-4 space-y-3">
-                      <Skeleton width={80} height={12} />
-                      <Skeleton width={60} height={28} />
-                      <Skeleton width={110} height={12} />
-                    </div>
-                  ))}
-                </div>
-              </section>
-              <section>
-                <FigHeader title="Category Breakdown" />
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="rounded-2xl border border-border/65 bg-card/80 p-4 space-y-3">
-                      <Skeleton width={72} height={12} />
-                      <Skeleton width={56} height={28} />
-                    </div>
-                  ))}
-                </div>
-              </section>
-            </div>
+            <Shimmer loading>
+              <div className="space-y-6">
+                <section>
+                  <FigHeader title="Overview Summary" sub="22 working shifts · 1,480 documents" />
+                  <ReportStatsGrid
+                    totalDocs={1480}
+                    filteredCount={30}
+                    workingCount={22}
+                    weekendDays={6}
+                    offDays={2}
+                    avgPerDay={67}
+                    bestDay={{
+                      id: "tpl-best",
+                      user_id: "tpl-user",
+                      log_date: "2026-11-20",
+                      counts: { moved_to_indexing: 68, ekg: 44 },
+                      is_off_day: false,
+                      notes: null,
+                      created_at: "2026-11-20T00:00:00Z",
+                      updated_at: "2026-11-20T00:00:00Z",
+                    }}
+                  />
+                </section>
+                <section>
+                  <FigHeader title="Category Breakdown" sub="4 active categories" />
+                  <CategoryBreakdown
+                    totalDocs={1480}
+                    breakdown={[
+                      { key: "moved_to_indexing", label: "Moved to Indexing", short: "INDEX", value: 640, color: colorForKey("moved_to_indexing"), sparkline: [22, 28, 25, 31, 29] },
+                      { key: "ekg", label: "EKG", short: "EKG", value: 420, color: colorForKey("ekg"), sparkline: [14, 18, 16, 21, 19] },
+                      { key: "fax_back", label: "Fax Back", short: "FAX", value: 260, color: colorForKey("fax_back"), sparkline: [8, 12, 10, 14, 11] },
+                      { key: "roi", label: "ROI", short: "ROI", value: 160, color: colorForKey("roi"), sparkline: [5, 7, 6, 9, 8] },
+                    ]}
+                  />
+                </section>
+              </div>
+            </Shimmer>
           ) : filtered.length === 0 ? (
             <div className="rounded-2xl border border-border/65 bg-card/80 p-8">
               <EmptyState

@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
+import { AppLogo } from "@/components/ar/AppLogo";
 import LoginPage from "@/pages/Login";
 import { Ban } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
@@ -33,10 +34,38 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   if (loading || (user && profileLoading)) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <Skeleton width={160} height={32} borderRadius={6} />
-          <Skeleton width={112} height={16} borderRadius={6} />
+      <div className="min-h-dvh flex flex-col bg-background">
+        {/* Real Top Bar Shell Shimmer */}
+        <Shimmer loading>
+          <div className="h-14 border-b border-border/50 bg-sidebar/85 px-4 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <AppLogo className="h-7 w-28 object-contain" />
+              <span className="hidden sm:inline-block text-xs font-medium px-2 py-0.5 rounded-md">
+                Workspace
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="h-8 w-36 rounded-xl" />
+              <div className="size-8 rounded-xl" />
+              <div className="h-8 w-28 rounded-xl" />
+            </div>
+          </div>
+        </Shimmer>
+        <div className="flex-1 p-5 sm:p-6">
+          <Shimmer loading>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="rounded-2xl border border-border/65 bg-card p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium">Loading Metric</span>
+                    <span className="size-2.5 rounded-full" />
+                  </div>
+                  <div className="text-3xl font-bold font-mono">000</div>
+                  <div className="text-xs"> Preparing workspace… </div>
+                </div>
+              ))}
+            </div>
+          </Shimmer>
         </div>
       </div>
     );

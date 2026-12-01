@@ -1,18 +1,41 @@
 import { lazy, Suspense } from "react";
 import { GitFork } from "@/components/ui/icons";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
 
 const FlowchartsTab = lazy(() => import("@/components/ar/scenarios/FlowchartsTab"));
 
 function TabSkeleton() {
   return (
-    <div className="space-y-4 p-5 rounded-2xl border border-border/65 bg-card/80 shadow-2xs">
-      <Skeleton height={36} width={280} className="rounded-xl" />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-        <Skeleton height={140} className="rounded-xl" />
-        <Skeleton height={140} className="rounded-xl" />
+    <Shimmer loading>
+      <div className="space-y-4 p-5 rounded-2xl border border-border/65 bg-card/80 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            {["Intake Triage", "ROI Routing", "Indexing Rules", "Faxback SOP"].map((tab) => (
+              <span key={tab} className="px-3 py-1.5 rounded-xl text-xs font-semibold">
+                {tab}
+              </span>
+            ))}
+          </div>
+          <span className="h-9 w-56 rounded-xl text-xs px-3 inline-flex items-center">
+            Search routing paths…
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          {[1, 2, 3, 4].map((idx) => (
+            <div key={idx} className="rounded-xl border border-border/60 bg-card p-4 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold">Step {idx} · Verify Patient Record</span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-md">NextGen</span>
+              </div>
+              <p className="text-xs leading-relaxed">
+                Confirm patient name, date of birth, and ordering provider before routing document to target bucket.
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
+    </Shimmer>
   );
 }
 

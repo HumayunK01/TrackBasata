@@ -34,7 +34,7 @@ import { formatDateTime } from "@/components/ar/tracker/tracker-helpers";
 import type { TeamMemberItem } from "./TeamMemberCard";
 import type { TeamCategory, TeamAuditLog } from "@/hooks/useTeamData";
 import type { Profile } from "@/hooks/useProfile";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
 import { cn } from "@/lib/utils";
 import { colorForKey } from "@/lib/cat-colors";
 
@@ -590,9 +590,24 @@ export const TeamOverviewTab = React.memo(function TeamOverviewTab({
             </div>
           </div>
           {logsLoading ? (
-            <div className="p-4 space-y-2">
-              <Skeleton height={28} count={4} />
-            </div>
+            <Shimmer loading>
+              <div className="divide-y divide-border/40">
+                {[
+                  { id: "sk-1", date: "Apr 12, 2026", day: "Sunday", docs: "118 docs" },
+                  { id: "sk-2", date: "Apr 11, 2026", day: "Saturday", docs: "104 docs" },
+                  { id: "sk-3", date: "Apr 10, 2026", day: "Friday", docs: "132 docs" },
+                  { id: "sk-4", date: "Apr 09, 2026", day: "Thursday", docs: "96 docs" },
+                ].map((row) => (
+                  <div key={row.id} className="flex items-center justify-between px-4 py-2.5">
+                    <div className="flex flex-col leading-tight">
+                      <span className="text-xs font-medium tabular-nums text-foreground">{row.date}</span>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-heading">{row.day}</span>
+                    </div>
+                    <span className="text-sm font-bold tabular-nums text-emerald-500 font-mono">{row.docs}</span>
+                  </div>
+                ))}
+              </div>
+            </Shimmer>
           ) : selectedLogs.length === 0 ? (
             <div className="p-6 text-center text-xs text-muted-foreground">No daily logs recorded yet.</div>
           ) : (
@@ -646,9 +661,24 @@ export const TeamOverviewTab = React.memo(function TeamOverviewTab({
             </div>
           </div>
           {auditLoading ? (
-            <div className="p-4 space-y-2">
-              <Skeleton height={28} count={4} />
-            </div>
+            <Shimmer loading>
+              <div className="divide-y divide-border/40">
+                {[
+                  { id: "sk-a1", text: "Updated daily log counts (124 documents)", time: "04/12/2026 · 02:18 PM" },
+                  { id: "sk-a2", text: "Logged faxed-back clinical chart packet", time: "04/12/2026 · 11:42 AM" },
+                  { id: "sk-a3", text: "Completed daily target milestone", time: "04/11/2026 · 04:55 PM" },
+                  { id: "sk-a4", text: "Updated profile goal configuration", time: "04/10/2026 · 09:12 AM" },
+                ].map((item) => (
+                  <div key={item.id} className="flex items-start gap-2.5 px-4 py-2.5">
+                    <Clock className="size-3.5 text-muted-foreground shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-medium text-foreground leading-snug">{item.text}</p>
+                      <p className="text-[10px] text-muted-foreground tabular-nums mt-0.5 font-mono">{item.time}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Shimmer>
           ) : selectedAudit.length === 0 ? (
             <div className="p-6 text-center text-xs text-muted-foreground">No recent activity events.</div>
           ) : (

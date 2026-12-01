@@ -17,7 +17,7 @@ import {
   Trash2,
   X,
 } from "@/components/ui/icons";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
 import {
   useFacilities,
   useUpsertFacility,
@@ -455,43 +455,65 @@ export default function FacilitiesPage() {
             }
           >
             {isLoading ? (
-              <div
-                className={
-                  viewMode === "grid"
-                    ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"
-                    : "space-y-2.5"
-                }
-              >
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className={
-                      viewMode === "grid"
-                        ? "rounded-2xl border border-border/70 bg-card overflow-hidden"
-                        : "rounded-xl border border-border/70 bg-card p-4 flex items-center gap-4"
-                    }
-                  >
-                    {viewMode === "grid" ? (
-                      <>
-                        <Skeleton height={120} className="w-full rounded-none" />
-                        <div className="p-3 space-y-2">
-                          <Skeleton width="75%" height={14} />
-                          <Skeleton height={42} className="rounded-xl mt-2" />
+              <Shimmer loading>
+                <div
+                  className={
+                    viewMode === "grid"
+                      ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"
+                      : "space-y-2.5"
+                  }
+                >
+                  {[
+                    { name: "Banner Boswell Medical Center", addr: "10401 W Thunderbird Blvd, Sun City, AZ 85351", fax: "(623) 832-4400" },
+                    { name: "HonorHealth Deer Valley Medical Center", addr: "19829 N 27th Ave, Phoenix, AZ 85027", fax: "(623) 879-6100" },
+                    { name: "Abrazo Arrowhead Campus", addr: "18701 N 67th Ave, Glendale, AZ 85308", fax: "(623) 561-1000" },
+                    { name: "Mayo Clinic Hospital Phoenix", addr: "5777 E Mayo Blvd, Phoenix, AZ 85054", fax: "(480) 342-2000" },
+                    { name: "St. Joseph's Hospital & Medical Center", addr: "350 W Thomas Rd, Phoenix, AZ 85013", fax: "(602) 406-3000" },
+                    { name: "Banner Estrella Medical Center", addr: "9201 W Thomas Rd, Phoenix, AZ 85037", fax: "(623) 327-4000" },
+                  ].map((tpl) =>
+                    viewMode === "grid" ? (
+                      <div
+                        key={tpl.name}
+                        className="rounded-2xl border border-border/70 bg-card overflow-hidden flex flex-col justify-between p-4 space-y-4"
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="size-11 rounded-xl shrink-0" />
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold">
+                              Verified
+                            </span>
+                          </div>
+                          <h3 className="text-sm font-bold leading-snug">{tpl.name}</h3>
+                          <p className="text-xs leading-relaxed">{tpl.addr}</p>
                         </div>
-                      </>
+                        <div className="rounded-xl border border-border/60 px-3 py-2.5 flex items-center justify-between">
+                          <span className="font-mono text-xs font-semibold">{tpl.fax}</span>
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded-md">Copy</span>
+                        </div>
+                      </div>
                     ) : (
-                      <>
-                        <Skeleton className="size-10 rounded-lg shrink-0" />
-                        <div className="flex-1 space-y-1.5">
-                          <Skeleton width="50%" height={15} />
-                          <Skeleton width="30%" height={12} />
+                      <div
+                        key={tpl.name}
+                        className="rounded-xl border border-border/70 bg-card p-4 flex items-center justify-between gap-4"
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                          <div className="size-10 rounded-xl shrink-0" />
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-semibold truncate">{tpl.name}</span>
+                              <span className="text-[10px] px-2 py-0.5 rounded-full">Verified</span>
+                            </div>
+                            <p className="text-xs truncate">{tpl.addr}</p>
+                          </div>
                         </div>
-                        <Skeleton width={120} height={32} className="rounded-lg" />
-                      </>
-                    )}
-                  </div>
-                ))}
-              </div>
+                        <span className="font-mono text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0">
+                          {tpl.fax}
+                        </span>
+                      </div>
+                    )
+                  )}
+                </div>
+              </Shimmer>
             ) : filtered.length === 0 ? (
               <EmptyState
                 icon={Building2}

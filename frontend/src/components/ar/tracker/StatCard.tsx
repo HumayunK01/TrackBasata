@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
 import { cn } from "@/lib/utils";
 import { useAnimatedNumber } from "@/hooks/useAnimatedNumber";
 
@@ -92,25 +92,21 @@ export function StatCard({
       </div>
 
       {/* Main Count */}
-      <div className="mt-2.5 flex items-baseline gap-2">
-        {loading ? (
-          <Skeleton width={56} height={28} borderRadius={8} />
-        ) : (
-          <>
-            <span
-              className={cn(
-                "text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight leading-none",
-                toneConfig.text,
-              )}
-            >
-              {displayValue ?? display}
-            </span>
-            <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground/70">
-              {unit ?? (value === 1 ? "patient" : "patients")}
-            </span>
-          </>
-        )}
-      </div>
+      <Shimmer loading={loading}>
+        <div className="mt-2.5 flex items-baseline gap-2">
+          <span
+            className={cn(
+              "text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight leading-none",
+              toneConfig.text,
+            )}
+          >
+            {loading ? "00" : (displayValue ?? display)}
+          </span>
+          <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground/70">
+            {unit ?? (value === 1 ? "patient" : "patients")}
+          </span>
+        </div>
+      </Shimmer>
 
       {/* Footer divider: Filter state indicator */}
       <div className="mt-3 pt-2.5 border-t border-border/45 flex items-center justify-between text-[11px] font-mono text-muted-foreground">

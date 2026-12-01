@@ -8,7 +8,9 @@ import { PageHeader } from "@/components/ar/PageHeader";
 import { HrmsReminder } from "@/components/ar/HrmsReminder";
 import { QuickLinksSlider } from "@/components/ar/QuickLinksSlider";
 import { ResourceViewer, preloadResources } from "@/pages/Resources";
+import { warmRouteChunks } from "@/lib/routePreload";
 import { CommandPalette } from "@/components/ar/CommandPalette";
+import { RouteSkeletonFallback } from "@/components/ar/RouteSkeletonFallback";
 import { cn } from "@/lib/utils";
 
 const pageTitles: Record<string, string> = {
@@ -65,11 +67,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // Idle background warmup for external Google Docs
-    const timer = setTimeout(() => {
+    // Idle background warmup for workspace route chunks & Google Docs
+    const routeTimer = setTimeout(() => {
+      warmRouteChunks();
+    }, 600);
+    const docTimer = setTimeout(() => {
       preloadResources();
     }, 1500);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(routeTimer);
+      clearTimeout(docTimer);
+    };
   }, []);
 
   const title = pageTitles[location.pathname] ?? "";
@@ -100,18 +108,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             isResourceRoute && "hidden",
           )}
         >
-          <Suspense
-            fallback={
-              <div className="flex-1 flex items-center justify-center text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                <div className="size-4 border-2 border-primary/20 border-t-primary rounded-full animate-spin mr-2.5" />
-                <span>Loading...</span>
-              </div>
-            }
-          >
-            <AnimatedPage key={location.pathname}>
+          <AnimatedPage key={location.pathname}>
+            <Suspense fallback={<RouteSkeletonFallback />}>
               {children}
-            </AnimatedPage>
-          </Suspense>
+            </Suspense>
+          </AnimatedPage>
         </div>
 
         <MobileTabBar />

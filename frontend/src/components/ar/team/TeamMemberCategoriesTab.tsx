@@ -16,7 +16,7 @@ import {
 } from "recharts";
 import type { TeamUserCategoryContribution } from "./TeamOverviewTab";
 import { colorForKey } from "@/lib/cat-colors";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
 
 interface TeamMemberCategoriesTabProps {
   categories: TeamUserCategoryContribution[];
@@ -47,11 +47,94 @@ export const TeamMemberCategoriesTab = React.memo(function TeamMemberCategoriesT
   }, [categories]);
 
   if (loading) {
+    const templateCategories = [
+      { key: "ref", short: "REF", label: "Incoming Referrals", docs: 640, share: 42 },
+      { key: "lab", short: "LAB", label: "Lab & Diagnostic Reports", docs: 480, share: 31 },
+      { key: "rx", short: "RX", label: "Prescription Refills", docs: 410, share: 27 },
+    ];
     return (
-      <div className="space-y-4">
-        <Skeleton height={140} className="rounded-2xl" />
-        <Skeleton height={200} className="rounded-2xl" />
-      </div>
+      <Shimmer loading>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="bg-card border border-border/60 rounded-xl p-3.5 shadow-2xs">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground font-mono">
+                Active Categories
+              </span>
+              <div className="text-xl font-bold tabular-nums text-foreground mt-1 flex items-center gap-1.5">
+                <Tags className="size-4 text-primary" />
+                <span>6 categories</span>
+              </div>
+            </div>
+            <div className="bg-card border border-border/60 rounded-xl p-3.5 shadow-2xs">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground font-mono">
+                Primary Specialty
+              </span>
+              <div className="text-base sm:text-lg font-bold text-emerald-500 mt-1 flex items-center gap-1.5">
+                <Award className="size-4 shrink-0" />
+                <span>Incoming Referrals</span>
+                <span className="text-xs font-mono font-bold text-foreground">(42%)</span>
+              </div>
+            </div>
+            <div className="bg-card border border-border/60 rounded-xl p-3.5 shadow-2xs">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground font-mono">
+                Total Categorized Output
+              </span>
+              <div className="text-xl font-bold tabular-nums text-foreground mt-1 flex items-center gap-1.5">
+                <FileText className="size-4 text-emerald-500" />
+                <span>1,530 docs</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-card border border-border/60 rounded-2xl p-4 sm:p-5 shadow-xs">
+            <div className="flex items-center justify-between pb-3 border-b border-border/40">
+              <div>
+                <h4 className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-2">
+                  <Sparkles className="size-3.5 text-amber-500" />
+                  Category Workload Distribution
+                </h4>
+                <p className="text-2xs text-muted-foreground mt-0.5">
+                  Comparative output volume per document workflow
+                </p>
+              </div>
+              <span className="text-2xs font-mono text-muted-foreground">Ranked by volume</span>
+            </div>
+            <div className="h-56 sm:h-64 w-full pt-6 flex items-end justify-around gap-4 px-4">
+              {[78, 58, 48, 36, 26, 18].map((pct, idx) => (
+                <div key={idx} className="flex-1 max-w-[44px] flex flex-col items-center gap-2 h-full justify-end">
+                  <div className="w-full rounded-t-md bg-muted" style={{ height: `${pct}%` }} />
+                  <span className="text-[10px] font-mono text-muted-foreground">CAT{idx + 1}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {templateCategories.map((c, index) => (
+              <div key={c.key} className="bg-card border border-border/60 rounded-2xl p-4 shadow-2xs space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md border border-border font-mono shrink-0">
+                      {c.short}
+                    </span>
+                    <h5 className="text-xs font-semibold text-foreground truncate">{c.label}</h5>
+                  </div>
+                  <span className="text-[10px] font-mono text-muted-foreground shrink-0">#{index + 1}</span>
+                </div>
+                <div className="space-y-1.5">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-lg font-extrabold text-foreground font-mono tabular-nums">
+                      {c.docs} docs
+                    </span>
+                    <span className="text-xs font-bold text-emerald-500 font-mono">{c.share}%</span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-muted/60 overflow-hidden" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Shimmer>
     );
   }
 

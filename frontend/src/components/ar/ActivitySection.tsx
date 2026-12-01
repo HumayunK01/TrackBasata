@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { FileText, CalendarCheck, ChevronRight, TrendingUp } from "@/components/ui/icons";
 import { isoDate, totalForLog, type DailyLog } from "@/types/log";
 import { FigHeader } from "@/components/ar/industrial";
+import { Shimmer } from "@/components/ui/shimmer";
 
 interface Props {
   logs: DailyLog[];
@@ -38,23 +39,14 @@ export function ActivitySection({ logs, isLoading }: Props) {
     <div className="space-y-4">
       <FigHeader title="Activity" />
 
-      {isLoading ? (
+      <Shimmer loading={isLoading}>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-card border border-border/80 rounded-lg p-3 space-y-2 animate-pulse">
-              <div className="h-3 w-16 bg-foreground/10 rounded" />
-              <div className="h-6 w-10 bg-foreground/10 rounded" />
-            </div>
-          ))}
+          <StatCard icon={CalendarCheck} label="Days Worked" value={isLoading ? 22 : stats.daysWorked} />
+          <StatCard icon={FileText} label="Total Docs" value={isLoading ? 2480 : stats.totalDocs} />
+          <StatCard icon={TrendingUp} label="Avg / Day" value={isLoading ? 112 : stats.avg} />
+          <StatCard icon={ChevronRight} label="Today" value={isLoading ? 96 : stats.todayCount} />
         </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-          <StatCard icon={CalendarCheck} label="Days Worked" value={stats.daysWorked} />
-          <StatCard icon={FileText} label="Total Docs" value={stats.totalDocs} />
-          <StatCard icon={TrendingUp} label="Avg / Day" value={stats.avg} />
-          <StatCard icon={ChevronRight} label="Today" value={stats.todayCount} />
-        </div>
-      )}
+      </Shimmer>
     </div>
   );
 }

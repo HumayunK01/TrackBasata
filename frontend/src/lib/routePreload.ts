@@ -2,8 +2,11 @@ import { lazy } from "react";
 import { preloadResources } from "@/pages/Resources";
 
 // Centralized route chunks so navigation can prefetch on hover/focus intent.
+const consoleImporter = () => import("@/pages/Console.tsx");
+
 const importers = {
-  "/": () => import("@/pages/Console.tsx"),
+  "/": consoleImporter,
+  "/console": consoleImporter,
   "/log": () => import("@/pages/DailyLog.tsx"),
   "/settings": () => import("@/pages/Settings.tsx"),
   "/report": () => import("@/pages/Report.tsx"),
@@ -46,4 +49,34 @@ export function prefetchRoute(path: string) {
   // ponytail: thunk returns a cached promise, so repeated hovers are no-ops
   const fn = (importers as Record<string, (() => Promise<unknown>) | undefined>)[path];
   if (fn) void fn();
+}
+
+let routesWarmed = false;
+
+export function warmRouteChunks() {
+  if (routesWarmed) return;
+  routesWarmed = true;
+  const corePaths: (keyof typeof importers)[] = [
+    "/console",
+    "/counter",
+    "/log",
+    "/tracker",
+    "/overtime",
+    "/report",
+    "/vault",
+    "/facilities",
+    "/scenarios",
+    "/settings",
+    "/team",
+  ];
+  const run = () => {
+    for (const p of corePaths) {
+      void importers[p]().catch(() => {});
+    }
+  };
+  if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+    (window as Window & { requestIdleCallback: (cb: () => void) => number }).requestIdleCallback(run);
+  } else {
+    setTimeout(run, 300);
+  }
 }

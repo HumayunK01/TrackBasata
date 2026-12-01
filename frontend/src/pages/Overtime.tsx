@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin, useProfile, useProfilesMap } from "@/hooks/useProfile";
@@ -734,59 +734,84 @@ const OvertimePage = () => {
             </div>
 
             {/* Desktop Table */}
-            <div className="hidden md:block bg-card/80 border border-border/65 rounded-2xl overflow-hidden shadow-2xs">
-              <div className="overflow-x-auto">
-                <Table className="w-full text-xs [&_tbody_tr]:border-0">
-                  <TableHeader className="bg-muted/40 border-b border-border/60">
-                    <TableRow className="hover:bg-transparent">
-                      <TableHead className="px-4 py-3 text-left w-40">
-                        <SortHeader
-                          label="OT Date"
-                          sortKey="ot_date"
-                          sort={sort}
-                          onSort={toggleSort}
-                          align="left"
-                        />
-                      </TableHead>
-                      <TableHead className="px-3 py-3 text-left font-mono text-2xs uppercase tracking-wider text-muted-foreground w-52">
-                        Overtime Window
-                      </TableHead>
-                      <TableHead className="px-3 py-3 text-center w-28">
-                        <SortHeader
-                          label="Duration"
-                          sortKey="duration_minutes"
-                          sort={sort}
-                          onSort={toggleSort}
-                          align="center"
-                        />
-                      </TableHead>
-                      {isAdmin && (
-                        <TableHead className="px-3 py-3 text-left w-44">
+            <Shimmer loading={isLoading}>
+              <div className="hidden md:block bg-card/80 border border-border/65 rounded-2xl overflow-hidden shadow-2xs">
+                <div className="overflow-x-auto">
+                  <Table className="w-full text-xs [&_tbody_tr]:border-0">
+                    <TableHeader data-shimmer-ignore className="bg-muted/40 border-b border-border/60">
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="px-4 py-3 text-left w-40">
                           <SortHeader
-                            label="Added by"
-                            sortKey="added_by"
+                            label="OT Date"
+                            sortKey="ot_date"
                             sort={sort}
                             onSort={toggleSort}
                             align="left"
                           />
                         </TableHead>
-                      )}
-                      <TableHead className="px-4 py-3 text-left font-mono text-2xs uppercase tracking-wider text-muted-foreground">
-                        Notes
-                      </TableHead>
-                      <TableHead className="px-3 py-3 text-center w-20" aria-label="Actions" />
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody className="divide-y divide-border/40">
-                    {isLoading ? (
-                      Array.from({ length: 6 }).map((_, i) => (
-                        <tr key={i}>
-                          <td colSpan={colCount} className="px-4 py-3">
-                            <Skeleton height={28} borderRadius={8} />
-                          </td>
-                        </tr>
-                      ))
-                    ) : isError ? (
+                        <TableHead className="px-3 py-3 text-left font-mono text-2xs uppercase tracking-wider text-muted-foreground w-52">
+                          Overtime Window
+                        </TableHead>
+                        <TableHead className="px-3 py-3 text-center w-28">
+                          <SortHeader
+                            label="Duration"
+                            sortKey="duration_minutes"
+                            sort={sort}
+                            onSort={toggleSort}
+                            align="center"
+                          />
+                        </TableHead>
+                        {isAdmin && (
+                          <TableHead className="px-3 py-3 text-left w-44">
+                            <SortHeader
+                              label="Added by"
+                              sortKey="added_by"
+                              sort={sort}
+                              onSort={toggleSort}
+                              align="left"
+                            />
+                          </TableHead>
+                        )}
+                        <TableHead className="px-4 py-3 text-left font-mono text-2xs uppercase tracking-wider text-muted-foreground">
+                          Notes
+                        </TableHead>
+                        <TableHead className="px-3 py-3 text-center w-20" aria-label="Actions" />
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody className="divide-y divide-border/40">
+                      {isLoading ? (
+                        Array.from({ length: 6 }).map((_, i) => (
+                          <TableRow key={i}>
+                            <TableCell className="px-4 py-3">
+                              <div className="space-y-0.5">
+                                <div className="text-xs font-semibold">11/{25 - i}/2026</div>
+                                <div className="text-[10px] font-mono">Wednesday</div>
+                              </div>
+                            </TableCell>
+                            <TableCell className="px-3 py-3">
+                              <span className="inline-block px-2.5 py-1 rounded-lg font-mono text-xs">
+                                6:00 PM – 8:00 PM
+                              </span>
+                            </TableCell>
+                            <TableCell className="px-3 py-3 text-center">
+                              <span className="inline-block px-2.5 py-1 rounded-full font-mono text-xs font-semibold">
+                                2h 00m
+                              </span>
+                            </TableCell>
+                            {isAdmin && (
+                              <TableCell className="px-3 py-3">
+                                <span className="text-xs font-medium">Team Associate</span>
+                              </TableCell>
+                            )}
+                            <TableCell className="px-4 py-3">
+                              <span className="text-xs">Evening queue coverage</span>
+                            </TableCell>
+                            <TableCell className="px-3 py-3 text-center">
+                              <span className="inline-block size-7 rounded-lg" />
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      ) : isError ? (
                       <TableRow>
                         <TableCell colSpan={colCount} className="px-4">
                           <EmptyState
@@ -978,19 +1003,35 @@ const OvertimePage = () => {
                 </Table>
               </div>
             </div>
+            </Shimmer>
 
             {/* Mobile Cards */}
             <div className="md:hidden space-y-3">
               {isLoading ? (
-                Array.from({ length: 4 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="rounded-2xl border border-border/65 bg-card/80 p-4 shadow-2xs space-y-2.5"
-                  >
-                    <Skeleton height={20} width="60%" borderRadius={6} />
-                    <Skeleton height={84} borderRadius={10} />
+                <Shimmer loading>
+                  <div className="space-y-3">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                      <div
+                        key={i}
+                        className="rounded-2xl border border-border/65 bg-card/80 p-4 shadow-2xs space-y-3"
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="space-y-0.5">
+                            <div className="text-sm font-semibold">11/{25 - i}/2026</div>
+                            <div className="text-[11px] font-mono">Wednesday</div>
+                          </div>
+                          <span className="px-2.5 py-1 rounded-full text-xs font-mono font-semibold">
+                            2h 00m
+                          </span>
+                        </div>
+                        <div className="rounded-xl border border-border/50 px-3 py-2 flex items-center justify-between text-xs font-mono">
+                          <span>6:00 PM – 8:00 PM</span>
+                          <span>Evening shift</span>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))
+                </Shimmer>
               ) : isError ? (
                 <div className="rounded-2xl border border-border/65 bg-card/80 p-4">
                   <EmptyState

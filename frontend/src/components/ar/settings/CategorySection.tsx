@@ -40,8 +40,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import Skeleton from "react-loading-skeleton";
 import { EmptyState } from "@/components/ar/industrial";
+import { Shimmer } from "@/components/ui/shimmer";
 import type { Category } from "@/hooks/useCategories";
 import { useIsAdmin } from "@/hooks/useProfile";
 import { cn } from "@/lib/utils";
@@ -190,20 +190,38 @@ export function CategorySection({
 
         {/* Category Grid */}
         {isLoading ? (
-          <div className="p-5 sm:p-6 grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(265px,1fr))]">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-3 rounded-xl border border-border/60 p-3.5 bg-muted/20"
-              >
-                <Skeleton circle width={12} height={12} />
-                <div className="flex-1 space-y-1.5">
-                  <Skeleton width="70%" height={13} borderRadius={6} />
-                  <Skeleton width={52} height={10} borderRadius={4} />
+          <Shimmer loading>
+            <div className="p-5 sm:p-6 grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(265px,1fr))]">
+              {[
+                { label: "Moved to Indexing", short: "INDEX", key: "moved_to_indexing" },
+                { label: "EKG", short: "EKG", key: "ekg" },
+                { label: "Worked on Indexing", short: "WRK_IDX", key: "worked_on_indexing" },
+                { label: "Fax Back", short: "FAX", key: "fax_back" },
+                { label: "ROI", short: "ROI", key: "roi" },
+                { label: "Worked on Outbox", short: "OUTBOX", key: "worked_on_outbox" },
+              ].map((tpl) => (
+                <div
+                  key={tpl.key}
+                  className="flex items-center gap-3 rounded-xl border border-border/60 bg-card px-3.5 py-3"
+                >
+                  <GripVertical className="size-4 shrink-0" />
+                  <span className="size-2.5 rounded-full shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs sm:text-[13px] font-semibold truncate leading-snug">
+                      {tpl.label}
+                    </p>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded">
+                        {tpl.short}
+                      </span>
+                      <span className="text-[10px] font-mono truncate">{tpl.key}</span>
+                    </div>
+                  </div>
+                  <span className="size-8 rounded-lg shrink-0" />
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </Shimmer>
         ) : categories.length === 0 ? (
           <EmptyState
             icon={Tag}

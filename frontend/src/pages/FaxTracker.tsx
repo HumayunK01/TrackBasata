@@ -45,7 +45,7 @@ import {
 import { Plus, Pencil, Trash2, Search, ListFilter, FileWarning, MoreVertical, X, Check, ChevronDown, Users, Download, Loader2, FileText, Copy, FileCheck } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { exportTrackerServer, downloadTrackerPDF, getTrackerReportFilename, FAX_PDF_CONFIG, INDEXABLE_PDF_CONFIG } from "@/lib/tracker-utils";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
 import { cn } from "@/lib/utils";
 import type { FaxRow, FaxStepStatus, StepField } from "@/hooks/useFaxTracker";
 
@@ -994,37 +994,62 @@ const FaxTrackerPage = () => {
                 className="space-y-4"
               >
                 {/* Desktop Patients Table */}
-                <div className="hidden md:block bg-card/80 border border-border/65 rounded-2xl overflow-hidden shadow-2xs">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs border-collapse table-fixed">
-                      <thead>
-                        <tr className="bg-muted/40 text-[11px] font-mono font-semibold tracking-wider text-muted-foreground border-b border-border/60 uppercase">
-                          <th className="px-4 py-3 text-left w-[20%]">
-                            <SortHeader label="Patient" sortKey="patient_name" sort={sort} onSort={toggleSort} align="left" />
-                          </th>
-                          <th className="px-3 py-3 text-center w-[11%]">{labels[0]}</th>
-                          <th className="px-3 py-3 text-center w-[11%]">{labels[1]}</th>
-                          <th className="px-3 py-3 text-center w-[11%]">{labels[2]}</th>
-                          <th className="px-3 py-3 text-center w-[13%]">
-                            <SortHeader label="Overall Status" sortKey="overall_status" sort={sort} onSort={toggleSort} align="center" />
-                          </th>
-                          <th className="px-3 py-3 text-left w-[14%]">
-                            <SortHeader label="Worked by" sortKey="worked_by" sort={sort} onSort={toggleSort} align="left" />
-                          </th>
-                          <th className="px-4 py-3 text-left w-[15%]">Notes</th>
-                          <th className="px-3 py-3 text-center w-[5%]" aria-label="Actions" />
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border/40">
-                        {isLoading ? (
-                          Array.from({ length: 6 }).map((_, i) => (
-                            <tr key={i}>
-                              <td colSpan={8} className="px-4 py-3">
-                                <Skeleton height={28} borderRadius={8} />
-                              </td>
-                            </tr>
-                          ))
-                        ) : filtered.length === 0 ? (
+                <Shimmer loading={isLoading}>
+                  <div className="hidden md:block bg-card/80 border border-border/65 rounded-2xl overflow-hidden shadow-2xs">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs border-collapse table-fixed">
+                        <thead data-shimmer-ignore>
+                          <tr className="bg-muted/40 text-[11px] font-mono font-semibold tracking-wider text-muted-foreground border-b border-border/60 uppercase">
+                            <th className="px-4 py-3 text-left w-[20%]">
+                              <SortHeader label="Patient" sortKey="patient_name" sort={sort} onSort={toggleSort} align="left" />
+                            </th>
+                            <th className="px-3 py-3 text-center w-[11%]">{labels[0]}</th>
+                            <th className="px-3 py-3 text-center w-[11%]">{labels[1]}</th>
+                            <th className="px-3 py-3 text-center w-[11%]">{labels[2]}</th>
+                            <th className="px-3 py-3 text-center w-[13%]">
+                              <SortHeader label="Overall Status" sortKey="overall_status" sort={sort} onSort={toggleSort} align="center" />
+                            </th>
+                            <th className="px-3 py-3 text-left w-[14%]">
+                              <SortHeader label="Worked by" sortKey="worked_by" sort={sort} onSort={toggleSort} align="left" />
+                            </th>
+                            <th className="px-4 py-3 text-left w-[15%]">Notes</th>
+                            <th className="px-3 py-3 text-center w-[5%]" aria-label="Actions" />
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-border/40">
+                          {isLoading ? (
+                            Array.from({ length: 6 }).map((_, i) => (
+                              <tr key={i}>
+                                <td className="px-4 py-3">
+                                  <div className="space-y-1">
+                                    <div className="text-xs font-semibold">Patient Record {i + 1}</div>
+                                    <div className="text-[10px] font-mono">DOB 04/18/1968</div>
+                                  </div>
+                                </td>
+                                <td className="px-3 py-3 text-center">
+                                  <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-semibold">Done</span>
+                                </td>
+                                <td className="px-3 py-3 text-center">
+                                  <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-semibold">Pending</span>
+                                </td>
+                                <td className="px-3 py-3 text-center">
+                                  <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-semibold">Pending</span>
+                                </td>
+                                <td className="px-3 py-3 text-center">
+                                  <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-semibold">In Progress</span>
+                                </td>
+                                <td className="px-3 py-3">
+                                  <span className="text-xs font-medium">Team Associate</span>
+                                </td>
+                                <td className="px-4 py-3">
+                                  <span className="text-xs">Requested records follow-up</span>
+                                </td>
+                                <td className="px-3 py-3 text-center">
+                                  <span className="inline-block size-7 rounded-lg" />
+                                </td>
+                              </tr>
+                            ))
+                          ) : filtered.length === 0 ? (
                           <tr>
                             <td colSpan={8} className="px-4 animate-fade-in">
                               <EmptyState
@@ -1161,17 +1186,35 @@ const FaxTrackerPage = () => {
                     </table>
                   </div>
                 </div>
+                </Shimmer>
 
           {/* Mobile Patient Cards */}
           <div className="md:hidden space-y-3">
             {isLoading ? (
-              Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="rounded-2xl border border-border/65 bg-card/80 p-4 shadow-2xs">
-                  <Skeleton height={20} width="55%" borderRadius={6} />
-                  <Skeleton height={14} width="40%" borderRadius={4} className="!mt-2" />
-                  <Skeleton height={64} borderRadius={8} className="!mt-3" />
+              <Shimmer loading>
+                <div className="space-y-3">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="rounded-2xl border border-border/65 bg-card/80 p-4 shadow-2xs space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="space-y-1">
+                          <div className="text-sm font-semibold">Patient Record {i + 1}</div>
+                          <div className="text-[11px] font-mono">DOB 04/18/1968</div>
+                        </div>
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold">
+                          In Progress
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {labels.map((lbl) => (
+                          <div key={lbl} className="rounded-xl border border-border/50 p-2 text-center">
+                            <span className="text-[10px] font-medium">{lbl}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))
+              </Shimmer>
             ) : filtered.length === 0 ? (
               <EmptyState
                 icon={FileWarning}

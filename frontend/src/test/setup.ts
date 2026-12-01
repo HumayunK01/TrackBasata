@@ -54,3 +54,13 @@ Object.defineProperty(globalThis, "localStorage", { value: ls, configurable: tru
 Object.defineProperty(window, "localStorage", { value: ls, configurable: true, writable: true });
 Object.defineProperty(globalThis, "sessionStorage", { value: ss, configurable: true, writable: true });
 Object.defineProperty(window, "sessionStorage", { value: ss, configurable: true, writable: true });
+
+if (typeof globalThis.ResizeObserver === "undefined") {
+  class MockResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  Object.defineProperty(globalThis, "ResizeObserver", { value: MockResizeObserver, configurable: true, writable: true });
+  Object.defineProperty(window, "ResizeObserver", { value: MockResizeObserver, configurable: true, writable: true });
+}

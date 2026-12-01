@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { BookOpen, ExternalLink, FileText, RefreshCw, Tags } from "lucide-react";
+import { Shimmer } from "@/components/ui/shimmer";
 import { cn } from "@/lib/utils";
 
 // ponytail: doc ids live in code; to link a new reference doc, add a slug here
@@ -164,30 +165,46 @@ export function ResourceViewer() {
                   : "absolute inset-0 opacity-0 pointer-events-none -z-10 invisible",
               )}
             >
-              {/* Elegant Loading skeleton displayed only while doc is initially bootstrapping */}
+              {/* Structural document skeleton displayed while Google Docs iframe bootstraps */}
               {!isDocLoaded && isActive && (
-                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-background/95 backdrop-blur-xs gap-3 p-6 text-center select-none">
-                  <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
-                    <doc.icon className="size-5 animate-pulse" />
-                  </div>
-                  <div className="space-y-1 max-w-sm">
-                    <p className="text-sm font-semibold text-foreground">Loading {doc.title}…</p>
-                    <p className="text-xs text-muted-foreground">
-                      Connecting to Phoenix Heart live reference guide. Once loaded, page switching is instant.
-                    </p>
-                  </div>
-                  <div className="w-44 h-1 bg-muted rounded-full overflow-hidden mt-1">
-                    <div className="w-1/2 h-full bg-primary rounded-full animate-pulse" />
-                  </div>
-                  <a
-                    href={doc.externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 text-xs text-primary hover:underline inline-flex items-center gap-1 font-medium"
-                  >
-                    <span>Open directly in Google Docs</span>
-                    <ExternalLink className="size-3" />
-                  </a>
+                <div className="absolute inset-0 z-20 flex flex-col bg-background overflow-hidden p-4 sm:p-8">
+                  <Shimmer loading>
+                    <div className="max-w-4xl w-full mx-auto space-y-6">
+                      <div className="rounded-2xl border border-border/60 bg-card p-6 space-y-3">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-mono border border-border/60">
+                          {doc.badge}
+                        </span>
+                        <div className="text-2xl font-bold text-foreground">{doc.title}</div>
+                        <div className="text-xs text-muted-foreground">
+                          Standard operating reference and routing guidelines for Phoenix Heart clinical workflows.
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {Array.from({ length: 4 }).map((_, idx) => (
+                          <div key={idx} className="rounded-2xl border border-border/60 bg-card p-5 space-y-2.5">
+                            <div className="text-sm font-bold">Section {idx + 1} · Labeling & Routing Rules</div>
+                            <div className="text-xs text-muted-foreground">
+                              Verify ordering provider, attach clinical encounter date, and assign the matching NextGen category.
+                            </div>
+                            <div className="h-3 w-3/4 rounded bg-muted/60" />
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="rounded-2xl border border-border/60 bg-card overflow-hidden">
+                        <div className="divide-y divide-border/40">
+                          {Array.from({ length: 5 }).map((_, idx) => (
+                            <div key={idx} className="grid grid-cols-3 gap-4 px-5 py-3.5 text-xs">
+                              <span className="font-semibold">Document Type #{idx + 1}</span>
+                              <span>Assigned Provider Queue</span>
+                              <span className="font-mono text-right">Priority Standard</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </Shimmer>
                 </div>
               )}
 

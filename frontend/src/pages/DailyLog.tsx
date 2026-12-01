@@ -6,8 +6,31 @@ import { useDailyLogs } from "@/hooks/useDailyLogs";
 import { useProfile } from "@/hooks/useProfile";
 import { CalendarDays, CalendarRange, Plus } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ar/industrial";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
 import { getNextContinuingDate, type DailyLog, type GroupedDailyLog } from "@/types/log";
+
+const TEMPLATE_DAILY_LOGS: DailyLog[] = Array.from({ length: 6 }, (_, i): DailyLog => {
+  const day = String(25 - i).padStart(2, "0");
+  const isOff = i === 3;
+  const counts: Record<string, number> = isOff
+    ? {}
+    : {
+        moved_to_indexing: 34 + i * 3,
+        ekg: 18 + i * 2,
+        worked_on_indexing: 12 + i,
+        fax_back: 7 + i,
+      };
+  return {
+    id: `tpl-log-${i}`,
+    user_id: "tpl-user",
+    log_date: `2026-11-${day}`,
+    counts,
+    is_off_day: isOff,
+    notes: null,
+    created_at: `2026-11-${day}T00:00:00Z`,
+    updated_at: `2026-11-${day}T00:00:00Z`,
+  };
+});
 
 const DailyLogPage = () => {
   const { data: logs = [], isLoading } = useDailyLogs();
@@ -61,12 +84,15 @@ const DailyLogPage = () => {
       <main className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-5 sm:py-6">
         <div className="w-full space-y-4">
           {isLoading ? (
-            <div className="bg-card border border-border/50 rounded-xl p-4 space-y-3 shadow-xs">
-              <Skeleton height={44} className="rounded-xl" />
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} height={44} className="rounded-md" />
-              ))}
-            </div>
+            <Shimmer loading>
+              <DaysTable
+                logs={TEMPLATE_DAILY_LOGS}
+                onEdit={openEdit}
+                onNew={openNew}
+                onNewLeave={openNewLeave}
+                userName={userName}
+              />
+            </Shimmer>
           ) : logs.length === 0 ? (
             <div className="bg-card border border-border/60 rounded-xl p-12 text-center shadow-xs">
               <EmptyState

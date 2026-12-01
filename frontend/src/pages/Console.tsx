@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo } from "react";
 import { LineChart } from "@/components/ui/icons";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
 import { useDailyLogs } from "@/hooks/useDailyLogs";
 import { useCategories } from "@/hooks/useCategories";
 import { useTeamProfiles, useTeamProductivitySummary } from "@/hooks/useTeamData";
@@ -14,6 +14,15 @@ import { FigHeader, Panel, CategoryStatCard, EmptyState } from "@/components/ar/
 import { CategoryContributionMatrix, isConsoleExcludedCategory } from "@/components/ar/dashboard/CategoryContributionMatrix";
 
 const Charts = lazy(() => import("@/components/ar/Charts").then((m) => ({ default: m.Charts })));
+
+const CONSOLE_TEMPLATE_CARDS = [
+  { key: "moved_to_indexing", label: "Moved to Indexing", value: 4280, share: 36, sparkline: [18, 24, 21, 29, 26, 32, 28], todayCount: 24 },
+  { key: "ekg", label: "EKG", value: 3120, share: 26, sparkline: [14, 19, 17, 22, 20, 25, 21], todayCount: 18 },
+  { key: "worked_on_indexing", label: "Worked on Indexing", value: 1840, share: 15, sparkline: [9, 12, 11, 15, 13, 16, 14], todayCount: 11 },
+  { key: "fax_back", label: "Fax Back", value: 1190, share: 10, sparkline: [6, 8, 7, 10, 9, 11, 8], todayCount: 7 },
+  { key: "roi", label: "ROI", value: 860, share: 7, sparkline: [4, 6, 5, 7, 6, 8, 5], todayCount: 5 },
+  { key: "worked_on_outbox", label: "Worked on Outbox", value: 640, share: 6, sparkline: [3, 5, 4, 6, 5, 7, 4], todayCount: 4 },
+];
 
 const Console = () => {
   const { user } = useAuth();
@@ -104,51 +113,67 @@ const Console = () => {
           {/* ── Category breakdown ── */}
           <section>
             <FigHeader title="Cumulative by Category" />
-            <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(168px,1fr))] sm:[grid-template-columns:repeat(auto-fill,minmax(188px,1fr))]">
-                {isLoading
-                  ? Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="rounded-2xl border border-border bg-card p-4 sm:p-4.5 shadow-sm space-y-3">
-                      <div className="flex items-center justify-between">
-                        <Skeleton width={72} height={12} />
-                        <Skeleton width={32} height={14} />
-                      </div>
-                      <div className="flex items-end justify-between pt-1">
-                        <Skeleton width={56} height={28} />
-                        <Skeleton width={54} height={24} />
-                      </div>
-                    </div>
-                  ))
-                  : stats.categoryTotals.length === 0 ? (
-                    <div className="col-span-full py-8 text-center text-xs text-muted-foreground border border-border/50 rounded-2xl bg-card">
-                      No category contributions recorded yet.
-                    </div>
-                  ) : (
-                    [...stats.categoryTotals].sort((a, b) => b.value - a.value).map((c) => (
-                      <CategoryStatCard
-                        key={c.key}
-                        label={c.label}
-                        value={c.value}
-                        color={colorForKey(c.key)}
-                        share={c.share}
-                        sparkline={c.sparkline}
-                        todayCount={c.todayCount}
-                      />
-                    ))
-                  )}
+            {isLoading ? (
+              <Shimmer loading>
+                <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(168px,1fr))] sm:[grid-template-columns:repeat(auto-fill,minmax(188px,1fr))]">
+                  {CONSOLE_TEMPLATE_CARDS.map((c) => (
+                    <CategoryStatCard
+                      key={c.key}
+                      label={c.label}
+                      value={c.value}
+                      color={colorForKey(c.key)}
+                      share={c.share}
+                      sparkline={c.sparkline}
+                      todayCount={c.todayCount}
+                    />
+                  ))}
+                </div>
+              </Shimmer>
+            ) : stats.categoryTotals.length === 0 ? (
+              <div className="py-8 text-center text-xs text-muted-foreground border border-border/50 rounded-2xl bg-card">
+                No category contributions recorded yet.
               </div>
+            ) : (
+              <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(168px,1fr))] sm:[grid-template-columns:repeat(auto-fill,minmax(188px,1fr))]">
+                {[...stats.categoryTotals]
+                  .sort((a, b) => b.value - a.value)
+                  .map((c) => (
+                    <CategoryStatCard
+                      key={c.key}
+                      label={c.label}
+                      value={c.value}
+                      color={colorForKey(c.key)}
+                      share={c.share}
+                      sparkline={c.sparkline}
+                      todayCount={c.todayCount}
+                    />
+                  ))}
+              </div>
+            )}
           </section>
 
           {/* ── Team Category Contributor Attribution ── */}
           {!isEmpty && (
             <section>
               <FigHeader title="Team Work Breakdown" sub="See who worked on each category and how much each person completed" />
-              <CategoryContributionMatrix
-                categories={visibleCategories}
-                teamSummaries={teamSummaries}
-                logs={teamSummaries.length === 0 ? logs : undefined}
-                profiles={effectiveProfiles}
-                currentUserId={user?.id}
-              />
+              <Shimmer loading={isLoading}>
+                <CategoryContributionMatrix
+                  categories={
+                    isLoading
+                      ? CONSOLE_TEMPLATE_CARDS.map((c, idx) => ({
+                          key: c.key,
+                          label: c.label,
+                          short: c.label.slice(0, 6).toUpperCase(),
+                          position: idx,
+                        }))
+                      : visibleCategories
+                  }
+                  teamSummaries={teamSummaries}
+                  logs={teamSummaries.length === 0 ? logs : undefined}
+                  profiles={effectiveProfiles}
+                  currentUserId={user?.id}
+                />
+              </Shimmer>
             </section>
           )}
 
@@ -156,13 +181,34 @@ const Console = () => {
           <section>
             <FigHeader title="Trends & Breakdown" />
             {isLoading ? (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <Panel key={i} tag="CHART" className={i === 0 || i === 3 ? "lg:col-span-2" : ""}>
-                    <Skeleton height={208} />
-                  </Panel>
-                ))}
-              </div>
+              <Shimmer loading>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                  {["DAILY VOLUME", "CATEGORY MIX", "WEEKDAY PACE", "CUMULATIVE GROWTH"].map((tag, i) => (
+                    <Panel key={tag} tag={tag} className={i === 0 || i === 3 ? "lg:col-span-2" : ""}>
+                      <div className="h-[208px] flex flex-col justify-between">
+                        <div className="flex items-center justify-between text-xs">
+                          <span>14-day working window</span>
+                          <span>Avg 68 docs / shift</span>
+                        </div>
+                        <div className="grid grid-cols-7 items-end gap-2 h-36 pt-4">
+                          {[52, 78, 64, 92, 70, 86, 95].map((h, barIdx) => (
+                            <div
+                              key={barIdx}
+                              className="w-full rounded-t-md"
+                              style={{ height: `${h}%` }}
+                            />
+                          ))}
+                        </div>
+                        <div className="flex items-center justify-between text-[10px] font-mono">
+                          <span>Mon</span>
+                          <span>Wed</span>
+                          <span>Fri</span>
+                        </div>
+                      </div>
+                    </Panel>
+                  ))}
+                </div>
+              </Shimmer>
             ) : isEmpty ? (
               <Panel tag="CHART">
                 <EmptyState

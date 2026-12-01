@@ -14,7 +14,7 @@ import { pageNumbersArr } from "@/components/ar/tracker/tracker-helpers";
 import { formatTableDate } from "@/types/log";
 import { formatUSDate } from "@/lib/log-utils";
 import type { TeamFaxedBackDoc } from "@/hooks/useTeamData";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
 import { cn } from "@/lib/utils";
 
 interface TeamMemberFaxedBackTabProps {
@@ -204,9 +204,48 @@ export const TeamMemberFaxedBackTab = React.memo(function TeamMemberFaxedBackTab
       {/* 3. Faxed Back Documents Table */}
       <div className="bg-card border border-border/60 rounded-2xl overflow-hidden shadow-xs">
         {loading ? (
-          <div className="space-y-2 p-4">
-            <Skeleton height={40} count={5} />
-          </div>
+          <Shimmer loading>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left relative">
+                <thead data-shimmer-ignore className="sticky top-0 z-10 bg-card/90 backdrop-blur-md shadow-2xs">
+                  <tr className="border-b border-border/60 text-muted-foreground uppercase text-[10px] font-semibold tracking-wider font-mono">
+                    <th className="px-4 py-3">File Document</th>
+                    <th className="px-3 py-3">Patient Details</th>
+                    <th className="px-3 py-3">Worked On</th>
+                    <th className="px-3 py-3">Status</th>
+                    <th className="px-4 py-3">Notes / Message</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/40">
+                  {[
+                    { id: "sk-fb-1", file: "PHX_Cardiology_Consult_0412.pdf", patient: "Robert Callahan", dob: "05/14/1958", date: "Apr 12, 2026", status: "faxed_back" as const, notes: "Signed order faxed to referring clinic" },
+                    { id: "sk-fb-2", file: "PHX_Echo_Summary_8821.pdf", patient: "Margaret Holloway", dob: "11/02/1964", date: "Apr 12, 2026", status: "faxed_back" as const, notes: "Confirmed receipt with nursing desk" },
+                    { id: "sk-fb-3", file: "PHX_StressTest_Auth_3319.pdf", patient: "Thomas Vance", dob: "02/27/1971", date: "Apr 11, 2026", status: "pending" as const, notes: "Awaiting attending signature" },
+                    { id: "sk-fb-4", file: "PHX_Holter_Report_7094.pdf", patient: "Evelyn Carter", dob: "08/19/1949", date: "Apr 11, 2026", status: "faxed_back" as const, notes: "Sent complete 48h Rhythm report" },
+                    { id: "sk-fb-5", file: "PHX_PriorAuth_Packet_5510.pdf", patient: "Daniel Morales", dob: "09/08/1962", date: "Apr 10, 2026", status: "faxed_back" as const, notes: "Attached clinical notes and labs" },
+                  ].map((d) => (
+                    <tr key={d.id}>
+                      <td className="px-4 py-3 font-medium truncate max-w-[240px]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="size-5 rounded bg-muted shrink-0" />
+                          <span className="font-mono text-foreground font-semibold">{d.file}</span>
+                        </span>
+                      </td>
+                      <td className="px-3 py-3">
+                        <div className="font-medium text-foreground">{d.patient}</div>
+                        <p className="text-[10px] text-muted-foreground font-mono">DOB: {d.dob}</p>
+                      </td>
+                      <td className="px-3 py-3 text-muted-foreground font-mono">{d.date}</td>
+                      <td className="px-3 py-3">
+                        <FBStatusBadge status={d.status} />
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground truncate max-w-[220px]">{d.notes}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Shimmer>
         ) : filteredDocs.length === 0 ? (
           <div className="p-8 text-center text-xs text-muted-foreground">
             No faxed-back documents match the active filter.

@@ -48,7 +48,7 @@ import {
 import { Plus, Search, X, Pencil, Trash2, FileText, Info, Loader2, CalendarDays, Copy, Check, CheckCheck, ChevronDown, ChevronRight, ChevronLeft, ChevronsLeft, ChevronsRight } from "@/components/ui/icons";
 import { SortHeader, type SortKey } from "@/components/ar/tracker/SortHeader";
 import { copyName, formatDobInput } from "@/components/ar/tracker/tracker-helpers";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
 import { cn } from "@/lib/utils";
 
 const sectionEase: Easing = [0.23, 1, 0.32, 1];
@@ -308,17 +308,24 @@ const FaxedBackPage = () => {
               <table className="w-full text-xs border-collapse">
                 {isLoading ? (
                   <tbody>
-                    {Array.from({ length: 6 }).map((_, i) => (
-                      <motion.tr
-                        key={i}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.3, ease: rowEase, delay: i * 0.05 }}
-                        className="border-t border-border"
-                      >
-                        <td colSpan={6} className="px-3 py-2.5"><Skeleton height={28} borderRadius={4} /></td>
-                      </motion.tr>
-                    ))}
+                    <tr>
+                      <td colSpan={6} className="p-0">
+                        <Shimmer loading>
+                          <div className="divide-y divide-border/40">
+                            {Array.from({ length: 6 }).map((_, i) => (
+                              <div key={i} className="grid grid-cols-6 items-center gap-3 px-4 py-3">
+                                <span className="font-mono text-xs font-semibold">referral_doc_{i + 1}.pdf</span>
+                                <span className="text-xs font-medium">Patient Record</span>
+                                <span className="text-xs font-mono">05/14/1972</span>
+                                <span className="text-xs font-mono">11/28/2026</span>
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold w-fit">Sent</span>
+                                <span className="text-xs">Records transmitted</span>
+                              </div>
+                            ))}
+                          </div>
+                        </Shimmer>
+                      </td>
+                    </tr>
                   </tbody>
                 ) : groups.length === 0 ? (
                   <tbody>

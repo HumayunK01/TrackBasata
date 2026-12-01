@@ -13,7 +13,7 @@ import { Pagination } from "@/components/Pagination";
 import { pageNumbersArr } from "@/components/ar/tracker/tracker-helpers";
 import { isWeekend, totalForLog, formatTableDate, formatDayName, type DailyLog } from "@/types/log";
 import type { TeamUserCategoryContribution } from "./TeamOverviewTab";
-import Skeleton from "react-loading-skeleton";
+import { Shimmer } from "@/components/ui/shimmer";
 import { cn } from "@/lib/utils";
 
 interface TeamMemberLogsTabProps {
@@ -203,9 +203,52 @@ export const TeamMemberLogsTab = React.memo(function TeamMemberLogsTab({
       {/* 3. Daily Logs List */}
       <div className="bg-card border border-border/60 rounded-2xl overflow-hidden shadow-xs">
         {loading ? (
-          <div className="space-y-2 p-4">
-            <Skeleton height={44} count={5} />
-          </div>
+          <Shimmer loading>
+            <div className="divide-y divide-border/40">
+              {[
+                { id: "a1b2c3d4", dayNum: "12", date: "Apr 12, 2026", day: "Sun", pills: ["REF 48", "LAB 36", "RX 28"], total: "112 docs" },
+                { id: "e5f6g7h8", dayNum: "11", date: "Apr 11, 2026", day: "Sat", pills: ["REF 52", "LAB 40"], total: "92 docs" },
+                { id: "i9j0k1l2", dayNum: "10", date: "Apr 10, 2026", day: "Fri", pills: ["REF 60", "LAB 42", "RX 32"], total: "134 docs" },
+                { id: "m3n4o5p6", dayNum: "09", date: "Apr 09, 2026", day: "Thu", pills: ["REF 44", "RX 38"], total: "82 docs" },
+                { id: "q7r8s9t0", dayNum: "08", date: "Apr 08, 2026", day: "Wed", pills: ["REF 56", "LAB 39", "RX 25"], total: "120 docs" },
+              ].map((row) => (
+                <div
+                  key={row.id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="size-9 rounded-xl bg-muted/40 border border-border/50 grid place-items-center text-xs font-mono font-bold text-foreground shrink-0">
+                      {row.dayNum}
+                    </div>
+                    <div>
+                      <div className="font-semibold text-xs text-foreground flex items-center gap-2">
+                        <span>{row.date}</span>
+                        <span className="text-[10px] text-muted-foreground font-mono">{row.day}</span>
+                      </div>
+                      <p className="text-[10px] text-muted-foreground font-mono mt-0.5">
+                        Log ID: {row.id}…
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {row.pills.map((pill) => (
+                        <span
+                          key={pill}
+                          className="text-xs font-medium px-2 py-0.5 rounded-md tabular-nums bg-muted/40 border border-border/40 text-foreground"
+                        >
+                          {pill}
+                        </span>
+                      ))}
+                    </div>
+                    <span className="text-sm font-extrabold tabular-nums font-mono bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-lg text-emerald-500 shrink-0">
+                      {row.total}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Shimmer>
         ) : processedLogs.length === 0 ? (
           <div className="p-8 text-center text-xs text-muted-foreground">
             No daily log entries match the active criteria.

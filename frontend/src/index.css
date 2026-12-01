@@ -115,8 +115,10 @@
     --cat-14: 204 55% 68%;   /* #7EBAD9 */
     --cat-15: 215 15% 35%;   /* #4C5666 */
 
-    --skeleton-base: 218 27% 17%;
-    --skeleton-highlight: 219 19% 25%;
+    --skeleton-base: 218 25% 22%;
+    --skeleton-highlight: 219 19% 28%;
+    --shimmer-base: rgba(148, 163, 184, 0.14);
+    --shimmer-wave: rgba(255, 255, 255, 0.09);
 
     --popover-border: 219 19% 27%;
     --shadow-popover:
@@ -185,8 +187,10 @@
     --input: 0 0% 16%;
     --ring: 160 84% 39%;
 
-    --skeleton-base: 0 0% 13%;
-    --skeleton-highlight: 0 0% 18%;
+    --skeleton-base: 0 0% 15%;
+    --skeleton-highlight: 0 0% 20%;
+    --shimmer-base: rgba(255, 255, 255, 0.075);
+    --shimmer-wave: rgba(255, 255, 255, 0.085);
 
     --popover-border: 0 0% 18%;
     --sidebar-background: 0 0% 8%;      /* #141414 */
@@ -227,6 +231,8 @@
     --ring: 160 84% 34%;
     --skeleton-base: 216 22% 91%;
     --skeleton-highlight: 216 24% 86%;
+    --shimmer-base: rgba(15, 23, 42, 0.075);
+    --shimmer-wave: rgba(255, 255, 255, 0.72);
     --popover-border: 216 20% 84%;
     --sidebar-background: 216 26% 96.5%; /* #F4F6FA */
     --sidebar-foreground: 222 32% 15%;   /* #1A2230 — Matches main foreground ink */
@@ -295,6 +301,8 @@
 
     --skeleton-base: 216 22% 91%;
     --skeleton-highlight: 216 24% 86%;
+    --shimmer-base: rgba(15, 23, 42, 0.075);
+    --shimmer-wave: rgba(255, 255, 255, 0.72);
 
     --popover-border: 216 20% 84%;
     --shadow-popover:
