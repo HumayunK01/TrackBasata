@@ -1,14 +1,15 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { Shimmer } from "@/components/ui/shimmer";
 import { AppLogo } from "@/components/ar/AppLogo";
-import LoginPage from "@/pages/Login";
 import { Ban } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 
 import { useLocation } from "react-router-dom";
+
+const LoginPage = lazy(() => import("@/pages/Login"));
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { user, loading, signOut } = useAuth();
@@ -71,7 +72,13 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!user) return <LoginPage />;
+  if (!user) {
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-background" />}>
+        <LoginPage />
+      </Suspense>
+    );
+  }
 
   if (profile?.is_disabled) {
     return (

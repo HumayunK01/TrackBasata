@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import {
   useTeamProfiles,
@@ -62,14 +62,25 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { TeamMemberCard, type TeamMemberItem } from "@/components/ar/team/TeamMemberCard";
-import { TeamOverviewTab } from "@/components/ar/team/TeamOverviewTab";
 import { TeamStatsGrid } from "@/components/ar/team/TeamStatsGrid";
-import { TeamAnalyticsCharts } from "@/components/ar/team/TeamAnalyticsCharts";
 import { TeamTableView } from "@/components/ar/team/TeamTableView";
-import { TeamMemberLogsTab } from "@/components/ar/team/TeamMemberLogsTab";
-import { TeamMemberFaxedBackTab } from "@/components/ar/team/TeamMemberFaxedBackTab";
-import { TeamMemberCategoriesTab } from "@/components/ar/team/TeamMemberCategoriesTab";
 import { List as TableIcon, ArrowUpDown } from "lucide-react";
+
+const TeamAnalyticsCharts = lazy(() =>
+  import("@/components/ar/team/TeamAnalyticsCharts").then((m) => ({ default: m.TeamAnalyticsCharts })),
+);
+const TeamOverviewTab = lazy(() =>
+  import("@/components/ar/team/TeamOverviewTab").then((m) => ({ default: m.TeamOverviewTab })),
+);
+const TeamMemberLogsTab = lazy(() =>
+  import("@/components/ar/team/TeamMemberLogsTab").then((m) => ({ default: m.TeamMemberLogsTab })),
+);
+const TeamMemberFaxedBackTab = lazy(() =>
+  import("@/components/ar/team/TeamMemberFaxedBackTab").then((m) => ({ default: m.TeamMemberFaxedBackTab })),
+);
+const TeamMemberCategoriesTab = lazy(() =>
+  import("@/components/ar/team/TeamMemberCategoriesTab").then((m) => ({ default: m.TeamMemberCategoriesTab })),
+);
 
 type Tab = "overview" | "logs" | "faxed-back" | "categories" | "activity";
 
@@ -756,13 +767,15 @@ export default function TeamPage() {
           />
 
           {/* 2. Interactive Charts & Visualizations */}
-          <TeamAnalyticsCharts
-            members={memberCards}
-            allLogs={recentLogs}
-            onSelectMember={(id) => {
-              updateUrlParams({ user: id, tab: "overview", page: null, date: null, fb_search: null }, false);
-            }}
-          />
+          <Suspense fallback={null}>
+            <TeamAnalyticsCharts
+              members={memberCards}
+              allLogs={recentLogs}
+              onSelectMember={(id) => {
+                updateUrlParams({ user: id, tab: "overview", page: null, date: null, fb_search: null }, false);
+              }}
+            />
+          </Suspense>
 
           {/* 3. Operational Controls Toolbar */}
           <div className="bg-card border border-border/60 rounded-2xl p-3 sm:p-4 shadow-xs space-y-3">
@@ -1176,70 +1189,81 @@ export default function TeamPage() {
           })}
         </div>
 
-        {/* Tab 1: Overview */}
-        {tab === "overview" && selectedMember && (
-          <TeamOverviewTab
-            member={selectedMember}
-            todayEntry={todayEntry ?? null}
-            faxedBackTotal={faxedBackTotal}
-            categoriesTotal={categoriesTotal}
-            auditTotal={auditTotal}
-            selectedCategories={selectedCategories}
-            selectedLogs={selectedLogs}
-            logsLoading={logsLoading2}
-            selectedAudit={selectedAudit}
-            auditLoading={auditLoading}
-            profiles={profiles}
-            allUserLogs={selectedLogs}
-            rank={membersWithRank.rankMap.get(selectedMember.id)}
-            onExportLogs={handleExportLogs}
-            onSelectTab={(t) => updateUrlParams({ tab: t, page: null }, false)}
-            describeEvent={describeEvent}
-          />
-        )}
+        <Suspense
+          fallback={
+            <Shimmer loading>
+              <div className="rounded-2xl border border-border/60 bg-card p-6 space-y-4">
+                <div className="h-5 w-48 rounded bg-muted" />
+                <div className="h-36 w-full rounded-xl bg-muted/60" />
+              </div>
+            </Shimmer>
+          }
+        >
+          {/* Tab 1: Overview */}
+          {tab === "overview" && selectedMember && (
+            <TeamOverviewTab
+              member={selectedMember}
+              todayEntry={todayEntry ?? null}
+              faxedBackTotal={faxedBackTotal}
+              categoriesTotal={categoriesTotal}
+              auditTotal={auditTotal}
+              selectedCategories={selectedCategories}
+              selectedLogs={selectedLogs}
+              logsLoading={logsLoading2}
+              selectedAudit={selectedAudit}
+              auditLoading={auditLoading}
+              profiles={profiles}
+              allUserLogs={selectedLogs}
+              rank={membersWithRank.rankMap.get(selectedMember.id)}
+              onExportLogs={handleExportLogs}
+              onSelectTab={(t) => updateUrlParams({ tab: t, page: null }, false)}
+              describeEvent={describeEvent}
+            />
+          )}
 
-        {/* Tab 2: Daily Logs */}
-        {tab === "logs" && (
-          <TeamMemberLogsTab
-            logs={selectedLogs}
-            allUserLogs={selectedLogs}
-            totalLogsCount={logsTotal}
-            loading={logsLoading2}
-            page={tab === "logs" ? currentPage : 1}
-            pageSize={30}
-            search={search}
-            onSearchChange={(q) => setSearch(q)}
-            onPageChange={(p) => updateUrlParams({ page: p > 1 ? String(p) : null }, false)}
-            onExport={handleExportLogs}
-            exporting={exporting !== null}
-            selectedCategories={selectedCategories}
-          />
-        )}
+          {/* Tab 2: Daily Logs */}
+          {tab === "logs" && (
+            <TeamMemberLogsTab
+              logs={selectedLogs}
+              allUserLogs={selectedLogs}
+              totalLogsCount={logsTotal}
+              loading={logsLoading2}
+              page={tab === "logs" ? currentPage : 1}
+              pageSize={30}
+              search={search}
+              onSearchChange={(q) => setSearch(q)}
+              onPageChange={(p) => updateUrlParams({ page: p > 1 ? String(p) : null }, false)}
+              onExport={handleExportLogs}
+              exporting={exporting !== null}
+              selectedCategories={selectedCategories}
+            />
+          )}
 
-        {/* Tab 3: Faxed Back */}
-        {tab === "faxed-back" && (
-          <TeamMemberFaxedBackTab
-            documents={selectedFaxedBack}
-            totalCount={faxedBackTotal}
-            loading={faxedBackLoading}
-            page={tab === "faxed-back" ? currentPage : 1}
-            pageSize={25}
-            search={faxSearch}
-            onSearchChange={(q) => setFaxSearch(q)}
-            onPageChange={(p) => updateUrlParams({ page: p > 1 ? String(p) : null }, false)}
-            onExport={handleExportFaxedBack}
-            exporting={exporting !== null}
-          />
-        )}
+          {/* Tab 3: Faxed Back */}
+          {tab === "faxed-back" && (
+            <TeamMemberFaxedBackTab
+              documents={selectedFaxedBack}
+              totalCount={faxedBackTotal}
+              loading={faxedBackLoading}
+              page={tab === "faxed-back" ? currentPage : 1}
+              pageSize={25}
+              search={faxSearch}
+              onSearchChange={(q) => setFaxSearch(q)}
+              onPageChange={(p) => updateUrlParams({ page: p > 1 ? String(p) : null }, false)}
+              onExport={handleExportFaxedBack}
+              exporting={exporting !== null}
+            />
+          )}
 
-        {/* Tab 4: Categories */}
-        {tab === "categories" && (
-          <TeamMemberCategoriesTab
-            categories={selectedCategories}
-            loading={categoriesLoading}
-            memberName={memberName}
-          />
-        )}
+          {/* Tab 4: Categories */}
+          {tab === "categories" && (
+            <TeamMemberCategoriesTab
+              categories={selectedCategories}
+              loading={categoriesLoading}
+              memberName={memberName}
+            />
+          )}
+        </Suspense>
 
         {/* Tab 5: Activity */}
         {tab === "activity" && (

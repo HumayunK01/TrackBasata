@@ -1,17 +1,24 @@
-import { Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { useLenis } from "@/hooks/useLenis";
 import { useLocation } from "react-router-dom";
 import { AppSidebar } from "@/components/ar/AppSidebar";
 import { MobileTabBar } from "@/components/ar/MobileTabBar";
 import { PageHeader } from "@/components/ar/PageHeader";
-import { HrmsReminder } from "@/components/ar/HrmsReminder";
-import { QuickLinksSlider } from "@/components/ar/QuickLinksSlider";
 import { ResourceViewer, preloadResources } from "@/pages/Resources";
 import { warmRouteChunks } from "@/lib/routePreload";
-import { CommandPalette } from "@/components/ar/CommandPalette";
 import { RouteSkeletonFallback } from "@/components/ar/RouteSkeletonFallback";
 import { cn } from "@/lib/utils";
+
+const QuickLinksSlider = lazy(() =>
+  import("@/components/ar/QuickLinksSlider").then((m) => ({ default: m.QuickLinksSlider })),
+);
+const HrmsReminder = lazy(() =>
+  import("@/components/ar/HrmsReminder").then((m) => ({ default: m.HrmsReminder })),
+);
+const CommandPalette = lazy(() =>
+  import("@/components/ar/CommandPalette").then((m) => ({ default: m.CommandPalette })),
+);
 
 const pageTitles: Record<string, string> = {
   "/log": "Daily Log",
@@ -117,9 +124,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
         <MobileTabBar />
       </div>
-      <QuickLinksSlider />
-      <HrmsReminder />
-      <CommandPalette />
+      <Suspense fallback={null}>
+        <QuickLinksSlider />
+        <HrmsReminder />
+        <CommandPalette />
+      </Suspense>
     </div>
   );
 }

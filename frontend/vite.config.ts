@@ -49,6 +49,11 @@ export default defineConfig(() => ({
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
+      // jsPDF imports html2canvas, canvg, and dompurify only for doc.html()/doc.svg(),
+      // which TrackBasata never calls. Aliasing them cuts ~380 KB of dead chunks.
+      html2canvas: path.resolve(import.meta.dirname, "./src/lib/empty-module.ts"),
+      canvg: path.resolve(import.meta.dirname, "./src/lib/empty-module.ts"),
+      dompurify: path.resolve(import.meta.dirname, "./src/lib/empty-module.ts"),
     },
     dedupe: [
       "react",
@@ -60,23 +65,48 @@ export default defineConfig(() => ({
     ],
   },
   build: {
-    chunkSizeWarningLimit: 800,
+    chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes("node_modules/react/") || id.includes("node_modules/react-dom/")) {
+          if (
+            id.includes("node_modules/react/") ||
+            id.includes("node_modules/react-dom/") ||
+            id.includes("node_modules/scheduler/") ||
+            id.includes("node_modules/react-router") ||
+            id.includes("node_modules/@remix-run/router")
+          ) {
             return "react-vendor";
           }
-          if (id.includes("node_modules/@tanstack/react-query")) {
+          if (id.includes("node_modules/@supabase/")) {
+            return "supabase-vendor";
+          }
+          if (
+            id.includes("node_modules/motion") ||
+            id.includes("node_modules/framer-motion")
+          ) {
+            return "motion-vendor";
+          }
+          if (id.includes("node_modules/@tanstack/")) {
             return "query-vendor";
           }
-          if (id.includes("node_modules/jspdf") || id.includes("node_modules/html2canvas")) {
+          if (
+            id.includes("node_modules/@radix-ui/") ||
+            id.includes("node_modules/vaul/") ||
+            id.includes("node_modules/sonner/")
+          ) {
+            return "ui-vendor";
+          }
+          if (id.includes("node_modules/jspdf")) {
             return "pdf-vendor";
           }
           if (id.includes("node_modules/recharts") || id.includes("node_modules/d3-")) {
             return "charts-vendor";
           }
-          if (id.includes("node_modules/lucide-react")) {
+          if (
+            id.includes("node_modules/lucide-react") ||
+            id.includes("node_modules/@heroicons/")
+          ) {
             return "icons-vendor";
           }
         },

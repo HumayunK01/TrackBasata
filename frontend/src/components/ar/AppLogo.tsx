@@ -15,6 +15,7 @@ export function AppLogo({ className, style }: AppLogoProps) {
       <img
         src="/lightlogo.png"
         alt="TrackBasata"
+        decoding="async"
         className={cn(className, theme === "light" ? "inline-block" : "hidden print:inline-block")}
         style={style}
       />
@@ -22,6 +23,7 @@ export function AppLogo({ className, style }: AppLogoProps) {
       <img
         src="/logo.png"
         alt="TrackBasata"
+        decoding="async"
         className={cn(className, theme === "dark" ? "inline-block print:hidden" : "hidden")}
         style={style}
       />

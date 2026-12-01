@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { format } from "date-fns";
 import { Bell, Sparkles, Clock } from "@/components/ui/icons";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -335,12 +334,25 @@ export function groupEntriesByDate(entries: WhatsNewEntry[]): [string, WhatsNewE
   return [...groups.entries()];
 }
 
+const LONG_DATE_FMT = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const SHORT_DATE_FMT = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
 function longDate(iso: string): string {
-  return format(new Date(`${iso}T12:00:00Z`), "d MMMM yyyy").toUpperCase();
+  return LONG_DATE_FMT.format(new Date(`${iso}T12:00:00Z`)).toUpperCase();
 }
 
 function shortDate(iso: string): string {
-  return format(new Date(`${iso}T12:00:00Z`), "MMM d");
+  return SHORT_DATE_FMT.format(new Date(`${iso}T12:00:00Z`));
 }
 
 function EntryCard({

@@ -56,19 +56,19 @@ let routesWarmed = false;
 export function warmRouteChunks() {
   if (routesWarmed) return;
   routesWarmed = true;
-  const corePaths: (keyof typeof importers)[] = [
-    "/console",
-    "/counter",
-    "/log",
-    "/tracker",
-    "/overtime",
-    "/report",
-    "/vault",
-    "/facilities",
-    "/scenarios",
-    "/settings",
-    "/team",
-  ];
+
+  // Skip speculative warmup on Data Saver or slow cellular connections;
+  // hover/focus intent prefetching in the sidebar still handles those cleanly.
+  const conn = (navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+  }).connection;
+  if (conn?.saveData || conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g") {
+    return;
+  }
+
+  // Only warm the lightweight daily-driver associate routes on idle so we don't
+  // pull Recharts (400+ KB) or admin-only chunks unless hovered or visited.
+  const corePaths: (keyof typeof importers)[] = ["/counter", "/log"];
   const run = () => {
     for (const p of corePaths) {
       void importers[p]().catch(() => {});
@@ -77,6 +77,6 @@ export function warmRouteChunks() {
   if (typeof window !== "undefined" && "requestIdleCallback" in window) {
     (window as Window & { requestIdleCallback: (cb: () => void) => number }).requestIdleCallback(run);
   } else {
-    setTimeout(run, 300);
+    setTimeout(run, 400);
   }
 }
