@@ -72,7 +72,7 @@ const externalLinks = [
     path: "/resources/cheat-sheet",
   },
   {
-    title: "Labeling Guide",
+    title: "Inbox Label Guide",
     icon: Tags,
     path: "/resources/test-patients",
   },

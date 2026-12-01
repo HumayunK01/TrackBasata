@@ -172,7 +172,7 @@ export function CommandPalette() {
       },
       {
         id: "res-test-patients",
-        title: "Labeling Guide & Test Patients",
+        title: "Inbox Label Guide",
         category: "Resources",
         icon: Tags,
         action: () => { navigate("/resources/test-patients"); setOpen(false); },

@@ -65,7 +65,7 @@ TrackBasata gives healthcare medical records and AR associates a unified browser
 
 ### 9. Scenarios & SOP Guide (`/scenarios`) & Live Resources (`/resources/:docId`)
 - **Interactive Decision Flowcharts**: Walks associates through intake routing, ROI medical record requests, single-patient EKG/Cath packets, and archive rules.
-- **Keep-Alive Google Docs Viewer**: Preloads `Cheat Sheet`, `Labeling Guide`, and `Phoenix Heart Updates` inside persistent iframes for zero-reload tab switching.
+- **Keep-Alive Google Docs Viewer**: Preloads `Cheat Sheet`, `Inbox Label Guide`, and `Phoenix Heart Updates` inside persistent iframes for zero-reload tab switching.
 
 ### 10. Credential Vault (`/vault`)
 - **Client-Side Encryption**: Encrypts and decrypts portal credentials in the browser via the Web Crypto API (`AES-GCM`) organized by folder.

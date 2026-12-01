@@ -18,10 +18,10 @@ export const DOCS = {
   },
   "test-patients": {
     id: "test-patients",
-    title: "Labeling Guide",
+    title: "Inbox Label Guide",
     path: "/resources/test-patients",
-    url: "https://docs.google.com/document/d/1-ukEpMxL1YvdE4w7DNwhA3xRyGcimeH8ScGjqa03Pr0/preview",
-    externalUrl: "https://docs.google.com/document/d/1-ukEpMxL1YvdE4w7DNwhA3xRyGcimeH8ScGjqa03Pr0/edit?usp=sharing",
+    url: "https://docs.google.com/document/d/1wuTPQ9fYnNZlPKNzYDjBw8jruYIHSdgMnwrkSYKRlrA/preview",
+    externalUrl: "https://docs.google.com/document/d/1wuTPQ9fYnNZlPKNzYDjBw8jruYIHSdgMnwrkSYKRlrA/edit?usp=sharing",
     icon: Tags,
     badge: "Inbox & Test Patients",
   },

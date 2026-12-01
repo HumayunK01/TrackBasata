@@ -72,7 +72,7 @@ const TITLES: Record<string, string> = {
   "/facilities": "Facilities",
   "/scenarios": "Scenarios & SOP Guide",
   "/resources/cheat-sheet": "Cheat Sheet",
-  "/resources/test-patients": "Labeling Guide",
+  "/resources/test-patients": "Inbox Label Guide",
   "/resources/phoenix-heart-updates": "Phoenix Heart Updates",
   "/privacy": "Privacy Policy",
   "/cookies": "Cookie Policy",
