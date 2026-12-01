@@ -1,19 +1,19 @@
 <div align="center">
 
-<img src="frontend/public/app-icon-512.png" alt="TrackBasata logo" width="120" />
+<img src="frontend/public/app-icon-512.png" alt="TrackBasata logo" width="112" />
 
 # TrackBasata
 
-**High-performance document productivity tracker and workflow manager for Accounts Receivable (AR) healthcare teams.**
+**Document indexing counter, clinical fax tracker, and team operations workstation for healthcare Accounts Receivable (AR) teams.**
 
-[![React](https://img.shields.io/badge/React_18-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript_5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite_8-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
-[![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
-[![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com)
-[![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
-[![Vitest](https://img.shields.io/badge/Tests-100_Passed-6E9F18?style=flat-square&logo=vitest&logoColor=white)](https://vitest.dev)
-[![Version](https://img.shields.io/badge/Version-3.0.0-10B981?style=flat-square)](package.json)
+[![CI/CD](https://img.shields.io/github/actions/workflow/status/HumayunK01/TrackBasata/ci-cd.yml?branch=main&style=flat-square&label=CI%2FCD)](https://github.com/HumayunK01/TrackBasata/actions/workflows/ci-cd.yml)
+[![React](https://img.shields.io/badge/React-18.3-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Vite](https://img.shields.io/badge/Vite-8.3-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
+[![Express](https://img.shields.io/badge/Express-4.21-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_%2B_RLS-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
+[![Vitest](https://img.shields.io/badge/Vitest-161_Tests_Passing-6E9F18?style=flat-square&logo=vitest&logoColor=white)](https://vitest.dev)
+[![Version](https://img.shields.io/badge/Version-v3.0.4-10B981?style=flat-square)](frontend/package.json)
 
 </div>
 
@@ -21,43 +21,62 @@
 
 ## Overview
 
-TrackBasata replaces spreadsheets and disparate tracking notes with a purpose-built workstation for healthcare AR associates. It delivers tactile tap counting, category tracking across EHR workflows (NextGen, Athena), team workload visibility, and a tamper-resistant audit trail.
+TrackBasata gives healthcare medical records and AR associates a unified browser workstation for counting indexed documents, tracking clinical fax queues, logging overtime, and coordinating team output across EHR platforms (NextGen, Athena, Basata, HRMS). All workflows operate under a Zero-PHI mandate: associates record document counts, workflow categories, and non-identifying routing metadata without storing Protected Health Information.
 
 ---
 
-## Core Features
+## Workspace Modules
 
-### 1. Console & Work Breakdown
-- **Team Work Distribution**: Interactive donut charts and progress ring gauges show each team member's share and totals per category.
-- **Draggable Category Slider**: Mouse-drag, horizontal scroll, and directional arrows to quickly inspect categories.
-- **14-Day Sparklines**: Trend micro-charts for every document category.
-- **Weekly & Day-of-Week Trends**: Automatic volume aggregation by day of week and rolling 10-week totals.
+### 1. Console (`/console`)
+- **Category Stat Cards & Contribution Matrix**: Displays total volume, daily averages, active working days, and proportional share per workflow category.
+- **Volume Trends**: Renders 14-day sparklines, day-of-week distribution bars, and rolling 10-week Recharts area/bar series.
+- **Date Range Controls**: Filters metrics across Today, 7 Days, 30 Days, and All Time.
 
-### 2. Fast Tap Counter
-- **Zero-Latency Tapping**: Big-button touch and click counter built for high-speed document indexing.
-- **Local Storage Hydration**: Protects ongoing session counts even if the browser closes or the network disconnects.
-- **Auto-Save & Cloud Sync**: Debounced background persistence updates database records automatically.
+### 2. Fast Tap Counter (`/counter`)
+- **Touch, Click & Keyboard Counting**: Supports rapid tap cards, press-and-hold auto-repeat, and number hotkeys (`1`-`9` to increment, `Shift+1`-`9` to decrement) with `00`-`09` tabular readouts.
+- **Session Breakdown & One-Click Share**: Shows a live proportional category share bar and a `Copy Count` action that formats the day's breakdown for team chat handoffs.
+- **Crash Recovery & Conflict Protection**: Persists unsaved counts in `localStorage`, syncs across open tabs via Supabase Realtime, executes atomic tap RPCs, and prompts before overwriting higher database totals.
+- **Inline Category Tray**: Lets associates toggle active counter cards or create new categories without leaving the counter.
 
-### 3. Daily Logs & Reporting
-- **Daily History**: View, filter, and edit daily count records by date.
-- **Multi-Format Export**: One-click generation of formatted PDF summaries, CSV spreadsheets, and JSON exports.
-- **Date Range Filters**: Presets for 7 days, 14 days, 30 days, current month, or custom date spans.
+### 3. Daily Log (`/log`)
+- **Chronological Ledger**: Lists daily document totals, per-category pill counts, and weekend or scheduled off-day markers.
+- **Day Entry Sheet**: Opens a slide-over editor to add historical dates, mark leave days, adjust category counts, or copy formatted daily summaries.
 
-### 4. Fax & Indexable Tracker
-- **Multi-Step Tracking**: Track incoming faxes, verification steps, and indexing queue handoffs.
-- **Search & Resolution**: Instant filtering by patient name or document ID with quick status resolution.
+### 4. Analytics Report (`/report`)
+- **Custom Period Summaries**: Aggregates KPIs and category shares across 7-day, 14-day, 30-day, current-month, or custom calendar spans.
+- **Multi-Format Export**: Generates formatted PDF reports (`jsPDF` + `jspdf-autotable`), CSV spreadsheets, and JSON snapshots.
 
-### 5. Clinic Facilities Directory
-- **Facility Directory**: Searchable directory of clinic names, verified addresses, and fax numbers.
-- **One-Click Copy**: Copy phone, fax, and address details straight to your clipboard.
+### 5. Fax & Indexable Tracker (`/tracker`)
+- **Indexable Queue Workflow**: Tracks multi-step verification and sending states across shared clinic fax accounts.
+- **Faxed-Back Log**: Records outbound signed orders, worked-on dates, statuses, and routing notes with search highlighting and CSV export.
 
-### 6. Intake Process Guide & Decision Trees
-- **Visual Flowcharts**: Step-by-step decision trees for intake routing, ROI medical record requests, single-patient EKG/Cath lab files, and archive rules.
-- **Routing Reference**: Directory of 29 approved inbox labels and test patient account details.
+### 6. Overtime Tracker (`/overtime`)
+- **Shift Overtime Ledger**: Records overtime dates, hours, reasons, and approval notes.
+- **Admin Scope Controls**: Allows administrators to switch between personal overtime logs and team-wide overtime records with search filtering.
 
-### 7. Credential Vault
-- **Encrypted Storage**: Store service logins, clinic portal URLs, and notes organized into folders.
-- **Secure Retrieval**: Client-side decryption and one-click copy with automatic favicon lookups.
+### 7. Team Management (`/team`, Admin)
+- **Member Directory**: Switches between ranked member cards and sortable table views showing total output, daily averages, and today's activity status.
+- **Account Administration**: Supports user provisioning, `admin`/`user` role toggles, account disable/enable killswitches, and account deletion with audit retention.
+- **5-Tab Member Drilldown**: Inspects any associate's `Overview`, `Daily Logs`, `Faxed Back`, `Categories`, and `Audit Trail`.
+
+### 8. Clinic Facilities Directory (`/facilities`)
+- **Verified Contact Reference**: Stores clinic names, street addresses, phone numbers, and fax lines with verification badges and custom sort order.
+- **Clipboard Actions**: Copies fax numbers, phone numbers, or full addresses in one click.
+
+### 9. Scenarios & SOP Guide (`/scenarios`) & Live Resources (`/resources/:docId`)
+- **Interactive Decision Flowcharts**: Walks associates through intake routing, ROI medical record requests, single-patient EKG/Cath packets, and archive rules.
+- **Keep-Alive Google Docs Viewer**: Preloads `Cheat Sheet`, `Labeling Guide`, and `Phoenix Heart Updates` inside persistent iframes for zero-reload tab switching.
+
+### 10. Credential Vault (`/vault`)
+- **Client-Side Encryption**: Encrypts and decrypts portal credentials in the browser via the Web Crypto API (`AES-GCM`) organized by folder.
+- **Hardened Logo Proxy**: Resolves service favicons and logos through SSRF-protected backend proxy endpoints.
+
+### 11. Workstation Shell & UX
+- **Command Palette (`Ctrl+K` / `Cmd+K`)**: Jumps to any route, resource document, or theme action from the keyboard.
+- **Draggable Quick Links Slider**: Anchors a spring-animated edge tab with one-click launchers for HRMS, NextGen, Basata, and Athena.
+- **Theme System**: Ships `Modern Dark`, `Classic Carbon Dark`, and `Light` themes hydrated before first paint via `theme-init.js`.
+- **Structural Shimmer Skeletons**: Uses `@shimmer-from-structure/react` across route `<Suspense>` boundaries, cards, and multi-column tables so loading states mirror each page's layout.
+- **HRMS Attendance Reminder & Auto-Updater**: Prompts associates at shift checkpoints and polls for new frontend deployments in the background.
 
 ---
 
@@ -67,196 +86,230 @@ TrackBasata replaces spreadsheets and disparate tracking notes with a purpose-bu
 flowchart TD
     subgraph ClientTier["Frontend Workstation (:3000)"]
         User(["Healthcare AR Associate"])
-        SPA["TrackBasata SPA<br/>React 18 · Vite 8 · Tailwind CSS"]
-        Cache[("LocalStorage & Cache<br/>Zero-latency count hydration")]
-        User -->|"Touch / Keyboard Tap"| SPA
-        SPA <-->|"Offline Cache Sync"| Cache
+        SPA["React 18 + Vite 8 SPA<br/>Tailwind CSS · TanStack Query · Shimmer"]
+        LocalCache[("LocalStorage + Web Crypto<br/>Counter Hydration · Query Cache · Vault")]
+        User -->|"Tap / Hotkeys / Cmd+K"| SPA
+        SPA <-->|"Sync & Persist"| LocalCache
     end
 
-    subgraph SecurityTier["Security & Rate Limiting"]
-        Auth["Supabase Auth<br/>JWT Session Guard"]
-        Redis[("Upstash Redis<br/>Sliding-Window Limiter")]
+    subgraph SecurityTier["Auth & Rate Limiting"]
+        Auth["Supabase Auth<br/>JWT Session + Killswitch Check"]
+        Redis[("Upstash Redis<br/>Sliding-Window Rate Limiter")]
     end
 
     subgraph BackendTier["Express API Gateway (:5000)"]
-        API["Node.js + TypeScript API<br/>Helmet · CORS · OpenAPI Swagger"]
-        subgraph Services["Services & Handlers"]
-            CountSvc["Counter & Daily Logs"]
-            CatSvc["Categories Service"]
-            FacSvc["Facilities Directory"]
-            ProxySvc["Portal Asset Proxy"]
+        API["Node.js 20 + Express + TypeScript<br/>Helmet · Strict CORS · OpenAPI /docs"]
+        subgraph Routes["REST Controllers (/api/v1/*)"]
+            HealthCtrl["/health"]
+            CatCtrl["/categories"]
+            LogCtrl["/logs"]
+            FacCtrl["/facilities"]
+            TrackCtrl["/tracker"]
+            ProxyCtrl["/logo & /favicon"]
         end
-        API --> CountSvc & CatSvc & FacSvc & ProxySvc
+        API --> HealthCtrl & CatCtrl & LogCtrl & FacCtrl & TrackCtrl & ProxyCtrl
     end
 
-    subgraph DataTier["Data Persistence"]
-        DB[("Supabase PostgreSQL<br/>Row Level Security (RLS)")]
-        Tables["daily_counts · categories · facilities<br/>vault_items · audit_logs"]
+    subgraph DataTier["Supabase Data Platform"]
+        DB[("PostgreSQL + Row Level Security<br/>Realtime Channels & Atomic RPCs")]
+        Tables["profiles · categories · daily_logs<br/>indexable_tracker · faxed_back_docs · overtime_logs<br/>facilities · credentials · audit_logs · whats_new_reads"]
         DB --- Tables
     end
 
-    subgraph ExternalTier["External Clinic Workflows"]
-        EHR["Clinic & EHR Portals<br/>NextGen · Athena · Fax Queues"]
-    end
-
-    SPA <-->|"Bearer JWT Token"| Auth
-    SPA -->|"REST API (/api/v1/*)"| API
-    API <-->|"Rate Limit (60-120 req/min)"| Redis
-    API <-->|"Authenticated SQL"| DB
-    ProxySvc -.->|"External Fetch"| EHR
+    SPA <-->|"JWT & Realtime"| Auth
+    SPA <-->|"RLS Client Queries & RPCs"| DB
+    SPA -->|"REST (/api/v1/*)"| API
+    API <-->|"Verify Token & is_disabled"| Auth
+    API <-->|"Rate Limit"| Redis
+    API <-->|"Parameterized Queries"| DB
 ```
 
-### Directory Structure
+### Repository Layout
 
-```
+```text
 TrackBasata/
-├── backend/                  # Express + TypeScript REST API Gateway (:5000)
+├── .github/workflows/
+│   └── ci-cd.yml             # Typecheck, backend tests, Vitest suite, and production artifact gate
+├── backend/                  # Express + TypeScript REST API (:5000)
 │   ├── src/
-│   │   ├── config/           # Environment validation, Supabase Admin, Upstash Redis, Swagger
-│   │   ├── controllers/      # Request handlers (Categories, Logs, Facilities, Proxies)
-│   │   ├── middleware/       # JWT auth guard, account disabled checks, rate limiting
-│   │   ├── routes/           # Parameterized REST endpoints (/api/v1/*)
-│   │   ├── services/         # Atomic counter increments, audit logging
-│   │   └── server.ts         # HTTP server entrypoint
-│   └── test/                 # Service boot and query security tests
-│
-├── frontend/                 # Vite 8 + React 18 + Tailwind CSS Client (:3000)
+│   │   ├── config/           # Zod env validation, Supabase admin client, Upstash Redis, Swagger spec
+│   │   ├── controllers/      # Health, Categories, Daily Logs, Facilities, Tracker, Image Proxies
+│   │   ├── middleware/       # JWT auth guard, adminOnly check, rate limiter, Zod request validator
+│   │   ├── routes/           # /api/v1/* route definitions
+│   │   ├── services/         # Business logic, atomic counter RPCs, tracker exports, audit logging
+│   │   ├── types/            # Shared API, auth, and domain TypeScript contracts
+│   │   └── server.ts         # HTTP server entrypoint & graceful shutdown
+│   └── test/                 # Boot, parameterized query security, tracker export, and atomic tap tests
+├── frontend/                 # React 18 + Vite 8 SPA (:3000)
+│   ├── public/               # App icons, brand assets, pre-paint theme-init.js
 │   ├── src/
-│   │   ├── components/       # Metric cards, counter pad, charts, facility tables, dialogs
-│   │   ├── hooks/            # TanStack React Query hooks with cache persistence
-│   │   ├── pages/            # Console, Counter, DailyLog, Report, Facilities, Team, Settings
-│   │   └── test/             # 16 Vitest suites covering 100 unit & integration tests
-│   └── vite.config.ts        # Proxy to backend (:5000), security CSP headers, vendor chunks
-│
-└── supabase/                 # PostgreSQL migrations & database schema
-    └── migrations/           # Tables, Row Level Security, triggers, and functions
+│   │   ├── components/
+│   │   │   ├── ar/           # Domain UI (Counter, Tracker, Team, Settings, QuickLinksSlider, Layout)
+│   │   │   └── ui/           # Radix/shadcn primitives, Sonner toasts, AppShimmerProvider
+│   │   ├── hooks/            # React Query data hooks, auth/profile hooks, Lenis scroll, audio feedback
+│   │   ├── integrations/     # Supabase browser client & generated types
+│   │   ├── lib/              # API client, Web Crypto helpers, route preloader, PDF/CSV exporters
+│   │   ├── pages/            # 16 route views (Console, Counter, DailyLog, FaxTracker, Overtime, Team...)
+│   │   └── test/             # 24 Vitest + Testing Library suites (161 tests)
+│   └── vite.config.ts        # API proxy, CSP/HSTS headers, vendor chunk splitting, Vitest config
+├── supabase/
+│   └── migrations/           # 28 SQL migrations (tables, RLS policies, RPC functions, security hardening)
+├── .env.example              # Master environment variable template
+└── package.json              # Root scripts for installing, building, typechecking, and testing both apps
 ```
 
 ---
 
 ## Tech Stack
 
-| Component | Technology |
+| Layer | Technologies |
 |---|---|
-| **Frontend Framework** | React 18 · TypeScript 5 · Vite 8 |
-| **Styling & Design** | Tailwind CSS · shadcn/ui · Hubot Sans font |
-| **Icons & Motion** | Heroicons (24/outline) · Lucide React · Motion |
-| **State & Cache** | TanStack React Query with local storage persistence |
-| **Charts** | Recharts · SVG Sparklines |
-| **Backend API** | Node.js · Express · TypeScript · Swagger (OpenAPI 3.0) |
-| **Database & Auth** | Supabase (PostgreSQL with Row Level Security) |
-| **Rate Limiting** | Upstash Redis (sliding-window) with in-memory fallback |
-| **Testing** | Vitest · React Testing Library · jsdom |
+| **Frontend Core** | React `18.3` · TypeScript `5.8` · Vite `8.3` · React Router `6.30` |
+| **UI & Styling** | Tailwind CSS `3.4` · Radix UI / shadcn · Hubot Sans · Heroicons & Lucide |
+| **Motion & Skeletons** | `motion` `12` · `lenis` smooth scroll · `@shimmer-from-structure/react` · `sonner` · `vaul` |
+| **Data & Persistence** | TanStack React Query `5` (with `localStorage` sync persister) · Supabase JS `2` · Zod `3` |
+| **Charts & Exports** | Recharts `2.15` · `jspdf` `4.2` · `jspdf-autotable` `5.0` |
+| **Backend API** | Node.js `20+` · Express `4.21` · `helmet` `8` · `cors` · `swagger-ui-express` (OpenAPI 3.0) |
+| **Database & Auth** | Supabase PostgreSQL · Row Level Security (RLS) · Supabase Auth · Realtime Channels |
+| **Rate Limiting** | `@upstash/ratelimit` & `@upstash/redis` (sliding window with in-memory fallback) |
+| **Testing & CI** | Vitest `3.2` · React Testing Library `16` · `jsdom` · Node test runner · GitHub Actions |
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
-- **Node.js**: Version 18 or higher
-- **npm**: Version 9 or higher
-- **Supabase Account**: With a running PostgreSQL database
+- **Node.js** `20.x` or newer
+- **npm** `9.x` or newer
+- **Supabase** project (cloud or local CLI instance)
+- **Upstash Redis** database (optional; falls back to in-memory rate limiting in development)
 
-### 1. Installation
+### 1. Install Dependencies
 
-Install dependencies across the monorepo:
+From the repository root:
 
 ```bash
-# Install root, backend, and frontend dependencies
 npm run install:all
-```
-
-Or install inside the individual folders:
-
-```bash
-# Frontend
-cd frontend
-npm install
-
-# Backend
-cd ../backend
-npm install
 ```
 
 ### 2. Configure Environment Variables
 
-**Frontend (`frontend/.env.local`):**
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-anon-key
-```
+Use `.env.example` as a reference and create environment files for both workspaces.
 
-**Backend (`backend/.env`):**
+**`backend/.env`:**
 ```env
 PORT=5000
 NODE_ENV=development
+CORS_ORIGIN=http://localhost:3000,http://localhost:5173
+
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
-UPSTASH_REDIS_REST_URL=https://your-redis-url.upstash.io
-UPSTASH_REDIS_REST_TOKEN=your-redis-token
+
+# Optional: enables distributed sliding-window rate limiting
+UPSTASH_REDIS_REST_URL=https://your-database.upstash.io
+UPSTASH_REDIS_REST_TOKEN=your-upstash-token
 ```
 
-### 3. Database Setup
+**`frontend/.env`:**
+```env
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-anon-key
+VITE_API_URL=/api/v1
+```
 
-Apply database schema and security policies using the Supabase CLI:
+### 3. Apply Database Migrations
+
+Push the SQL schema, RLS policies, and RPC functions in `supabase/migrations/` to your Supabase project:
 
 ```bash
 supabase link --project-ref your-project-id
 supabase db push
 ```
 
-### 4. Running the Development Servers
+### 4. Start Development Servers
+
+Run the backend API and frontend Vite server in two terminals from the repository root:
 
 ```bash
-# Run both backend and frontend concurrently
-npm run dev:backend    # Starts API on http://localhost:5000
-npm run dev:frontend   # Starts client on http://localhost:3000
+# Terminal 1: Express API on http://localhost:5000
+npm run dev:backend
+
+# Terminal 2: Vite SPA on http://localhost:3000 (proxies /api -> :5000)
+npm run dev:frontend
 ```
 
-- **Web App**: Open [http://localhost:3000](http://localhost:3000)
-- **API Swagger Documentation**: Open [http://localhost:5000/docs](http://localhost:5000/docs)
+- **Workstation UI**: `http://localhost:3000`
+- **Interactive OpenAPI Docs**: `http://localhost:5000/docs`
+- **Health Check**: `http://localhost:5000/api/v1/health`
 
 ---
 
-## Available Scripts
+## Scripts
 
-| Command | Purpose |
+### Root Monorepo Commands
+
+| Command | Description |
 |---|---|
-| `npm run dev:frontend` | Starts the Vite development server on port 3000 |
-| `npm run dev:backend` | Starts the Express API server with hot-reload on port 5000 |
-| `npm run build` | Builds production bundles for both frontend and backend |
-| `npm run test` | Runs the full automated test suite |
-| `npm run typecheck` | Checks TypeScript types without emitting files |
+| `npm run install:all` | Installs npm dependencies in both `backend/` and `frontend/` |
+| `npm run dev:backend` | Starts the Express TypeScript server with `tsx watch` on `:5000` |
+| `npm run dev:frontend` | Starts the Vite dev server on `:3000` |
+| `npm run build` | Compiles backend TypeScript (`backend/dist`) and builds frontend bundle (`frontend/dist`) |
+| `npm run typecheck` | Runs `tsc --noEmit` across both `backend/` and `frontend/` |
+| `npm test` | Executes all backend security/integration tests and all frontend Vitest suites |
+
+### Workspace-Specific Commands
+
+| Workspace | Command | Description |
+|---|---|---|
+| `frontend/` | `npm run test:watch` | Runs Vitest in interactive watch mode |
+| `frontend/` | `npm run preview` | Previews the production Vite build locally |
+| `backend/` | `npm start` | Runs compiled `node dist/server.js` for production |
 
 ---
 
-## Security & Reliability
+## REST API Surface
 
-- **Row Level Security (RLS)**: Enforces table access control at the database engine level.
-- **Deactivation Killswitch**: The backend verifies `profiles.is_disabled` on incoming requests, cutting access immediately if a user is deactivated.
-- **SSRF-Hardened Proxies**: Logo and favicon image endpoints validate target domains, check DNS records, and reject private/loopback IP addresses.
-- **Input Validation**: All API inputs and frontend forms are validated using Zod schemas.
-- **Append-Only Audit Trail**: Administrative updates, account actions, and category changes log to an immutable audit table.
+Mounted under `/api/v1` (with interactive schemas at `/docs` and JSON spec at `/docs/swagger.json`):
+
+| Prefix | Responsibilities |
+|---|---|
+| `GET /api/v1/health` | Reports API uptime plus Supabase and Redis connectivity status |
+| `/api/v1/categories` | Lists, creates, updates, reorders, and deletes document categories |
+| `/api/v1/logs` | Fetches and mutates daily count logs and atomic tap increments |
+| `/api/v1/facilities` | Searches and manages verified clinic facility records |
+| `/api/v1/tracker` | Manages tracker entries and streams formatted CSV exports |
+| `GET /api/logo`, `GET /api/favicon` | Proxies external portal icons with domain, DNS, and private-IP validation |
 
 ---
 
-## Testing
+## Security & Compliance
 
-Run the test suite with Vitest:
+- **Zero-PHI Policy**: Application forms, schemas, and Terms of Service prohibit entering patient Social Security Numbers, clinical charts, or Protected Health Information.
+- **Row Level Security (RLS)**: PostgreSQL policies isolate per-user rows while permitting scoped administrative queries and shared clinic directories.
+- **Account Killswitch**: Auth middleware checks `profiles.is_disabled` on authenticated API requests and returns `403` for deactivated accounts, paired with a client-side lock screen in `AuthGuard`.
+- **SSRF Protection**: Image proxy controllers validate URL protocols, resolve DNS records, and block loopback, link-local, and private RFC1918 IP ranges.
+- **Hardened HTTP Headers**: Enforces Content Security Policy (CSP), HSTS, `X-Frame-Options: DENY`, `nosniff`, and a `100kb` JSON body limit.
+- **Client-Side Vault Crypto**: Encrypts stored vault secrets in browser memory using Web Crypto `AES-GCM` before database persistence.
+- **Immutable Audit Trail**: Records administrative role changes, user lifecycle actions, and workspace updates in `audit_logs`.
+
+---
+
+## Testing & CI/CD
+
+Run the complete verification pipeline locally:
 
 ```bash
+npm run typecheck
 npm test
+npm run build
 ```
 
-All 16 test suites pass with 100 assertions covering:
-- Counter state hydration and persistence
-- User category contributions and metric calculations
-- Session cleanups and token handling
-- Facilities search and data normalization
-- Security claims and rate limiting
+- **Frontend (`24` Vitest suites · `161` tests)**: Covers counter state hydration, leave/off-day logic, overtime page workflows and filters, Web Crypto credential encryption, user deactivation flows, facility normalization, tracker helpers/exports, theme variants, HRMS reminders, auto-updater checks, query persistence, and session cleanup.
+- **Backend (`4` Node test suites)**: Verifies server boot and `/health` probes, unauthenticated `401` enforcement and parameterized query safety, tracker CSV export formatting, and atomic tap increment guards.
+- **GitHub Actions (`.github/workflows/ci-cd.yml`)**: Runs parallel typechecking, backend build + tests, frontend Vitest + production Vite build, and artifact verification on every push and pull request targeting `main`.
 
 ---
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+MIT License.
