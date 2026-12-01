@@ -13,9 +13,6 @@ export default defineConfig(() => ({
     hmr: {
       overlay: false,
     },
-    watch: {
-      ignored: ["**/*.mp4", "**/*.mov"],
-    },
     proxy: {
       "/api": {
         target: "http://localhost:5000",

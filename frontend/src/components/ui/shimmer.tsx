@@ -6,8 +6,8 @@ import {
 } from "@shimmer-from-structure/react";
 
 export const APP_SHIMMER_CONFIG = {
-  backgroundColor: "var(--shimmer-base, hsl(var(--skeleton-base)))",
-  shimmerColor: "var(--shimmer-wave, hsl(var(--skeleton-highlight)))",
+  backgroundColor: "var(--shimmer-base)",
+  shimmerColor: "var(--shimmer-wave)",
   duration: 1.45,
   fallbackBorderRadius: 6,
 } as const;

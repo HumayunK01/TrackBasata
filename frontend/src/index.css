@@ -115,8 +115,6 @@
     --cat-14: 204 55% 68%;   /* #7EBAD9 */
     --cat-15: 215 15% 35%;   /* #4C5666 */
 
-    --skeleton-base: 218 25% 22%;
-    --skeleton-highlight: 219 19% 28%;
     --shimmer-base: rgba(148, 163, 184, 0.14);
     --shimmer-wave: rgba(255, 255, 255, 0.09);
 
@@ -187,8 +185,6 @@
     --input: 0 0% 16%;
     --ring: 160 84% 39%;
 
-    --skeleton-base: 0 0% 15%;
-    --skeleton-highlight: 0 0% 20%;
     --shimmer-base: rgba(255, 255, 255, 0.075);
     --shimmer-wave: rgba(255, 255, 255, 0.085);
 
@@ -229,8 +225,6 @@
     --border: 216 20% 86%;              /* #D6DEE8 */
     --input: 216 20% 85%;
     --ring: 160 84% 34%;
-    --skeleton-base: 216 22% 91%;
-    --skeleton-highlight: 216 24% 86%;
     --shimmer-base: rgba(15, 23, 42, 0.075);
     --shimmer-wave: rgba(255, 255, 255, 0.72);
     --popover-border: 216 20% 84%;
@@ -299,8 +293,6 @@
     --cat-14: 200 54% 44%;
     --cat-15: 215 16% 36%;
 
-    --skeleton-base: 216 22% 91%;
-    --skeleton-highlight: 216 24% 86%;
     --shimmer-base: rgba(15, 23, 42, 0.075);
     --shimmer-wave: rgba(255, 255, 255, 0.72);
 

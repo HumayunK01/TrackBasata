@@ -8,7 +8,7 @@ export default {
     // sticky hover states on touch (mobile/tablet)
     hoverOnlyWhenSupported: true,
   },
-  content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
+  content: ["./index.html", "./src/**/*.{ts,tsx}"],
   prefix: "",
   theme: {
     screens: {
@@ -115,10 +115,6 @@ export default {
           13: "hsl(var(--cat-13))",
           14: "hsl(var(--cat-14))",
           15: "hsl(var(--cat-15))",
-        },
-        skeleton: {
-          base: "hsl(var(--skeleton-base))",
-          highlight: "hsl(var(--skeleton-highlight))",
         },
       },
       borderRadius: {

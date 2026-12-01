@@ -25,6 +25,7 @@ import { useMutationRateLimit } from "@/hooks/useMutationRateLimit";
 import { logAuditEvent } from "@/hooks/useAuditLog";
 import { playTapFeedback } from "@/lib/audio-feedback";
 import { colorForKey } from "@/lib/cat-colors";
+import { isHiddenDailyLogColumn } from "@/lib/log-utils";
 import { Shimmer } from "@/components/ui/shimmer";
 import { cn } from "@/lib/utils";
 
@@ -38,25 +39,6 @@ const SELECTED_KEY = "counter_selected_keys";
 const COUNTS_DATE_KEY = "counter_counts_date";
 const COUNTS_DIRTY_KEY = "counter_dirty";
 const PENDING_RESCUE_KEY = "counter_pending_rescue";
-
-const HIDDEN_DAILY_LOG_COLUMNS = new Set([
-  "workedonng",
-  "ng",
-  "patientchartcreated",
-  "ptchart",
-  "workedonfilingfailed",
-  "filingfailed",
-  "failed",
-]);
-
-function isHiddenShareColumn(c: Pick<Category, "key" | "short" | "label">): boolean {
-  const norm = (s?: string) => (s ?? "").toLowerCase().replace(/[\s_-]+/g, "");
-  return (
-    HIDDEN_DAILY_LOG_COLUMNS.has(norm(c.key)) ||
-    HIDDEN_DAILY_LOG_COLUMNS.has(norm(c.short)) ||
-    HIDDEN_DAILY_LOG_COLUMNS.has(norm(c.label))
-  );
-}
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -448,7 +430,7 @@ export default function CounterPage() {
 
   const shareableRows = useMemo(() => {
     return categories.reduce<Array<[string, string]>>((acc, c) => {
-      if (isHiddenShareColumn(c) && !selectedKeys.includes(c.key)) return acc;
+      if (isHiddenDailyLogColumn(c) && !selectedKeys.includes(c.key)) return acc;
       const val = hydratedRef.current
         ? counts[c.key] ?? 0
         : Math.max(counts[c.key] ?? 0, todayLog?.counts?.[c.key] ?? 0);

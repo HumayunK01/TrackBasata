@@ -165,7 +165,7 @@ TrackBasata/
 | Layer | Technologies |
 |---|---|
 | **Frontend Core** | React `18.3` · TypeScript `5.8` · Vite `8.3` · React Router `6.30` |
-| **UI & Styling** | Tailwind CSS `3.4` · Radix UI / shadcn · Hubot Sans · Heroicons & Lucide |
+| **UI & Styling** | Tailwind CSS `3.4` · Radix UI / shadcn · DM Sans · Heroicons & Lucide |
 | **Motion & Skeletons** | `motion` `12` · `lenis` smooth scroll · `@shimmer-from-structure/react` · `sonner` · `vaul` |
 | **Data & Persistence** | TanStack React Query `5` (with `localStorage` sync persister) · Supabase JS `2` · Zod `3` |
 | **Charts & Exports** | Recharts `2.15` · `jspdf` `4.2` · `jspdf-autotable` `5.0` |

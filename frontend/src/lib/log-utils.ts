@@ -388,3 +388,22 @@ export function canonEntry(d: DailyLogInsert): string {
       .sort(([a], [b]) => a.localeCompare(b)),
   ]);
 }
+
+const HIDDEN_DAILY_LOG_COLUMNS = new Set([
+  "workedonng",
+  "ng",
+  "patientchartcreated",
+  "ptchart",
+  "workedonfilingfailed",
+  "filingfailed",
+  "failed",
+]);
+
+export function isHiddenDailyLogColumn(c: Pick<Category, "key" | "short" | "label">): boolean {
+  const norm = (s?: string) => (s ?? "").toLowerCase().replace(/[\s_-]+/g, "");
+  return (
+    HIDDEN_DAILY_LOG_COLUMNS.has(norm(c.key)) ||
+    HIDDEN_DAILY_LOG_COLUMNS.has(norm(c.short)) ||
+    HIDDEN_DAILY_LOG_COLUMNS.has(norm(c.label))
+  );
+}

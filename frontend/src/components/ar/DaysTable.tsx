@@ -43,7 +43,7 @@ import {
 import { useDeleteLog } from "@/hooks/useDailyLogs";
 import { useCategories, type Category } from "@/hooks/useCategories";
 import { colorForKey } from "@/lib/cat-colors";
-import { downloadCSV, downloadJSON, downloadPDF } from "@/lib/log-utils";
+import { downloadCSV, downloadJSON, downloadPDF, isHiddenDailyLogColumn } from "@/lib/log-utils";
 import {
   Trash2,
   Pencil,
@@ -68,25 +68,6 @@ import { EmptyState } from "@/components/ar/industrial";
 import { cn } from "@/lib/utils";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
-const HIDDEN_DAILY_LOG_COLUMNS = new Set([
-  "workedonng",
-  "ng",
-  "patientchartcreated",
-  "ptchart",
-  "workedonfilingfailed",
-  "filingfailed",
-  "failed",
-]);
-
-function isHiddenDailyLogColumn(c: Pick<Category, "key" | "short" | "label">): boolean {
-  const norm = (s?: string) => (s ?? "").toLowerCase().replace(/[\s_-]+/g, "");
-  return (
-    HIDDEN_DAILY_LOG_COLUMNS.has(norm(c.key)) ||
-    HIDDEN_DAILY_LOG_COLUMNS.has(norm(c.short)) ||
-    HIDDEN_DAILY_LOG_COLUMNS.has(norm(c.label))
-  );
-}
-
 function getVal(l: Pick<DailyLog, "counts">, key: string): number {
   return (l.counts ?? {})[key] ?? 0;
 }
