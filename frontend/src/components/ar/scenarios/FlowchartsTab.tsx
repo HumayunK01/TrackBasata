@@ -549,69 +549,53 @@ export default function FlowchartsTab() {
                             Did you find the patient in Athena?
                           </h4>
                           <p className="text-2xs text-muted-foreground">
-                            If patient is not available in NextGen, search Athena before faxing back.
+                            Search Athena for all documents (including <strong>Cardiac Clearance</strong>) when missing in NextGen.
                           </p>
                         </div>
                       </div>
 
-                      {/* Vertical connector from Step 3 to Cardiac Clearance Exception */}
-                      <VerticalArrow height={18} />
-
-                      {/* SPECIAL RULE: Cardiac Clearance Exception */}
-                      <div className="rounded-xl bg-purple-500/10 dark:bg-purple-950/25 border-2 border-purple-400/80 shadow-xs overflow-hidden">
-                        <div className="px-3.5 py-1.5 bg-purple-500/15 dark:bg-purple-950/35 border-b border-purple-500/30 dark:border-purple-500/35 flex items-center justify-between text-2xs font-mono">
-                          <span className="font-bold text-purple-600 dark:text-purple-400 uppercase flex items-center gap-1.5">
-                            <ShieldAlert className="size-3.5 text-purple-600" />
-                            Cardiac Clearance Exception
-                          </span>
-                          <Badge className="bg-purple-600 text-white text-[10px] font-mono font-bold tracking-wider border-none shadow-2xs">
-                            NEVER FAX BACK
-                          </Badge>
-                        </div>
-                        <div className="p-3.5 space-y-2 text-xs">
-                          <p className="font-semibold text-foreground leading-snug">
-                            Patient NOT in NextGen &amp; Document is a Cardiac Clearance:
-                          </p>
-                          <div className="p-2 rounded-md bg-purple-500/15 dark:bg-purple-950/40 border border-purple-500/30 dark:border-purple-500/35 text-purple-700 dark:text-purple-300 font-medium text-2xs leading-relaxed">
-                            ⚠️ <strong>Crucial Exception:</strong> Even if the patient is <strong>found in Athena</strong> (or missing in both systems), it will <strong>STILL be considered as a Referral</strong>! NEVER fax back a cardiac clearance!
-                          </div>
-                          <div className="p-2.5 rounded-lg bg-card/90 dark:bg-[#131924] border border-purple-500/30 dark:border-purple-500/35 font-mono text-xs space-y-1 text-foreground/90 shadow-2xs">
-                            <p className="text-purple-600 dark:text-purple-400 font-bold">
-                              ➔ Move to REFERRAL BUCKET as "New Patient":
-                            </p>
-                            <p className="text-2xs">1. Change Category to: <strong>PATIENT REFERRAL</strong></p>
-                            <p className="text-2xs">2. Select: <strong>"New Patient"</strong></p>
-                            <p className="text-2xs">3. Move to Referral bucket (Do NOT fax back)</p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Branch Splitter: Found in Athena vs Not Found in Athena */}
+                      {/* Branch Splitter: Found in Athena vs Not Found in Either */}
                       <BranchSplitter2
                         leftLabel="Found in Athena"
-                        rightLabel="Not Found in Athena"
+                        rightLabel="Not Found in Either"
                         leftColor="emerald"
                         rightColor="red"
-                        ratio="67-33"
+                        ratio="50-50"
                       />
 
-                      {/* 2 Outcome Sections: Found in Athena (Left 8 cols) vs Not Found in Athena (Right 4 cols) */}
-                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
-                        {/* LEFT CONTAINER: Found in Athena (2 Outcomes) */}
-                        <div className="sm:col-span-8 rounded-xl bg-emerald-500/5 dark:bg-emerald-950/20 border-2 border-emerald-500/35 dark:border-emerald-500/40 dark:border-emerald-500/40 shadow-2xs overflow-hidden flex flex-col justify-between">
+                      {/* 2 Equal Outcome Branches: Found in Athena (Left) vs Missing in Both (Right) */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                        {/* LEFT BRANCH: Found in Athena (All Docs Including Cardiac Clearance) */}
+                        <div className="rounded-xl bg-emerald-500/5 dark:bg-emerald-950/20 border-2 border-emerald-500/35 dark:border-emerald-500/40 shadow-2xs overflow-hidden flex flex-col">
                           <div className="px-3 py-1.5 bg-emerald-500/15 dark:bg-emerald-950/35 border-b border-emerald-500/30 dark:border-emerald-500/35 flex items-center justify-between gap-2 text-2xs font-mono">
-                            <span className="font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-tight flex items-center gap-1.5 whitespace-nowrap text-[11px]">
+                            <span className="font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-tight flex items-center gap-1.5 text-[11px]">
                               <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
                               Found in Athena • Check History
                             </span>
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 dark:bg-emerald-950/45 text-emerald-600 dark:text-emerald-400 shrink-0 whitespace-nowrap">
-                              2 Outcomes
-                            </span>
+                            <Badge className="bg-emerald-600 text-white text-[10px] font-mono font-bold tracking-wider border-none shadow-2xs shrink-0">
+                              FAX BACK
+                            </Badge>
                           </div>
 
-                          <div className="p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1 items-stretch">
+                          <div className="p-3 space-y-2.5 flex-1">
+                            {/* Cardiac Clearance Included Callout (Solid card surface — crisp contrast) */}
+                            <div className="p-2.5 rounded-lg bg-card dark:bg-[#131924] border border-purple-500/40 dark:border-purple-400/40 shadow-2xs space-y-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-mono font-bold text-2xs uppercase text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
+                                  <ShieldAlert className="size-3.5 shrink-0" />
+                                  Includes Cardiac Clearance
+                                </span>
+                                <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 shrink-0">
+                                  Same Workflow
+                                </span>
+                              </div>
+                              <p className="text-2xs text-foreground/90 leading-relaxed">
+                                If found in Athena, <strong>fax back Cardiac Clearance too</strong> following Outcome 1 or Outcome 2 below.
+                              </p>
+                            </div>
+
                             {/* Outcome 1: Chart in Athena Only */}
-                            <div className="p-3 rounded-lg bg-card/90 dark:bg-[#131924] border border-emerald-500/30 dark:border-emerald-500/35 shadow-2xs flex flex-col justify-between space-y-2.5">
+                            <div className="p-3 rounded-lg bg-card dark:bg-[#131924] border border-emerald-500/30 dark:border-emerald-500/35 shadow-2xs space-y-2.5">
                               <div className="space-y-1">
                                 <span className="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wide bg-amber-500/10 dark:bg-amber-950/25 px-1.5 py-0.5 rounded border border-amber-500/30 dark:border-amber-500/35 inline-block">
                                   Outcome 1
@@ -645,7 +629,7 @@ export default function FlowchartsTab() {
                             </div>
 
                             {/* Outcome 2: Found Only Old Visits */}
-                            <div className="p-3 rounded-lg bg-card/90 dark:bg-[#131924] border border-emerald-500/30 dark:border-emerald-500/35 shadow-2xs flex flex-col justify-between space-y-2.5">
+                            <div className="p-3 rounded-lg bg-card dark:bg-[#131924] border border-emerald-500/30 dark:border-emerald-500/35 shadow-2xs space-y-2.5">
                               <div className="space-y-1">
                                 <span className="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wide bg-amber-500/10 dark:bg-amber-950/25 px-1.5 py-0.5 rounded border border-amber-500/30 dark:border-amber-500/35 inline-block">
                                   Outcome 2
@@ -685,51 +669,104 @@ export default function FlowchartsTab() {
                           </div>
                         </div>
 
-                        {/* RIGHT CONTAINER: Not in NextGen OR Athena */}
-                        <div className="sm:col-span-4 rounded-xl bg-rose-500/5 dark:bg-rose-950/20 border-2 border-rose-500/35 dark:border-rose-500/40 shadow-2xs overflow-hidden flex flex-col justify-between">
-                          <div className="px-2.5 py-1.5 bg-rose-500/15 dark:bg-rose-950/35 border-b border-rose-500/30 dark:border-rose-500/35 flex items-center justify-between gap-1 text-2xs font-mono">
-                            <span className="font-bold text-rose-600 dark:text-rose-400 uppercase tracking-tight flex items-center gap-1.5 whitespace-nowrap text-[11px]">
+                        {/* RIGHT BRANCH: Missing in Both NextGen & Athena (Split by Document Type) */}
+                        <div className="rounded-xl bg-rose-500/5 dark:bg-rose-950/15 border-2 border-rose-500/35 dark:border-rose-500/40 shadow-2xs overflow-hidden flex flex-col">
+                          <div className="px-3 py-1.5 bg-rose-500/15 dark:bg-rose-950/35 border-b border-rose-500/30 dark:border-rose-500/35 flex items-center justify-between gap-2 text-2xs font-mono">
+                            <span className="font-bold text-rose-600 dark:text-rose-400 uppercase tracking-tight flex items-center gap-1.5 text-[11px]">
                               <XCircle className="size-3.5 text-rose-600 shrink-0" />
-                              Not in Athena
+                              Missing in NextGen &amp; Athena
                             </span>
                             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/20 dark:bg-rose-950/45 text-rose-600 dark:text-rose-400 shrink-0 whitespace-nowrap">
-                              Missing in Both
+                              By Doc Type
                             </span>
                           </div>
 
-                          <div className="p-2.5 flex flex-col flex-1 items-stretch">
-                            {/* Case 3: Missing in both */}
-                            <div className="p-3 rounded-lg bg-card/90 dark:bg-[#131924] border border-rose-500/30 dark:border-rose-500/35 shadow-2xs flex flex-col justify-between space-y-2.5 flex-1">
-                              <div className="space-y-1">
-                                <span className="text-[10px] font-mono font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wide bg-rose-500/10 dark:bg-rose-950/25 px-1.5 py-0.5 rounded border border-rose-500/30 dark:border-rose-500/35 inline-block">
-                                  Missing in Both
+                          <div className="p-3 space-y-3 flex-1">
+                            {/* Path A: Cardiac Clearance Exception -> Referral */}
+                            <div className="rounded-xl bg-card dark:bg-[#131924] border-2 border-purple-500/60 dark:border-purple-400/55 shadow-xs overflow-hidden">
+                              <div className="px-3 py-1.5 bg-purple-500/15 dark:bg-purple-950/45 border-b border-purple-500/30 dark:border-purple-500/35 flex items-center justify-between gap-2 text-2xs font-mono">
+                                <span className="font-bold text-purple-600 dark:text-purple-400 uppercase flex items-center gap-1.5">
+                                  <ShieldAlert className="size-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                                  If Cardiac Clearance
                                 </span>
-                                <h5 className="text-xs font-bold text-foreground block tracking-tight font-heading">
-                                  Not in NextGen OR Athena
-                                </h5>
+                                <Badge className="bg-purple-600 text-white text-[10px] font-mono font-bold tracking-wider border-none shadow-2xs shrink-0">
+                                  REFERRAL
+                                </Badge>
+                              </div>
+
+                              <div className="p-3 space-y-2.5 text-xs">
+                                <div className="space-y-0.5">
+                                  <h5 className="text-xs font-bold text-foreground tracking-tight font-heading">
+                                    Consider as Referral ("New Patient")
+                                  </h5>
+                                  <p className="text-2xs text-muted-foreground leading-relaxed">
+                                    Patient not found in NextGen or Athena — route Cardiac Clearance to the Referral bucket:
+                                  </p>
+                                </div>
+
+                                <div className="p-2.5 rounded-lg bg-purple-500/[0.08] dark:bg-purple-950/35 border border-purple-500/25 dark:border-purple-500/35 space-y-1.5 font-mono text-2xs text-foreground">
+                                  <div className="flex items-center gap-2">
+                                    <span className="flex items-center justify-center size-4 rounded-full bg-purple-600 text-white text-[10px] font-bold shrink-0">
+                                      1
+                                    </span>
+                                    <span>Change Category to <strong>PATIENT REFERRAL</strong></span>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <span className="flex items-center justify-center size-4 rounded-full bg-purple-600 text-white text-[10px] font-bold shrink-0">
+                                      2
+                                    </span>
+                                    <span>Select <strong>"New Patient"</strong></span>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <span className="flex items-center justify-center size-4 rounded-full bg-purple-600 text-white text-[10px] font-bold shrink-0">
+                                      3
+                                    </span>
+                                    <span>Move to <strong>Referral Bucket</strong></span>
+                                  </div>
+                                </div>
+
+                                <div className="px-2.5 py-1.5 rounded-md bg-rose-500/10 dark:bg-rose-950/30 border border-rose-500/25 flex items-center gap-1.5 text-2xs font-mono font-bold text-rose-600 dark:text-rose-400">
+                                  <XCircle className="size-3 shrink-0" />
+                                  <span>Do NOT fax back when missing in both</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Path B: All Other Indexable Documents -> Fax Back */}
+                            <div className="rounded-xl bg-card dark:bg-[#131924] border border-rose-500/35 dark:border-rose-500/40 shadow-2xs overflow-hidden">
+                              <div className="px-3 py-1.5 bg-rose-500/10 dark:bg-rose-950/35 border-b border-rose-500/25 dark:border-rose-500/35 flex items-center justify-between gap-2 text-2xs font-mono">
+                                <span className="font-bold text-rose-600 dark:text-rose-400 uppercase">
+                                  All Other Documents
+                                </span>
+                                <Badge className="bg-rose-600 text-white text-[10px] font-mono font-bold tracking-wider border-none shadow-2xs shrink-0">
+                                  FAX BACK
+                                </Badge>
+                              </div>
+
+                              <div className="p-3 space-y-2.5">
                                 <p className="text-2xs text-muted-foreground leading-relaxed">
-                                  Patient does not exist in either NextGen or Athena.
+                                  Labs, Progress Notes, Orders, Rx, or Billing missing in both NextGen and Athena.
                                 </p>
-                              </div>
 
-                              <div className="p-2 rounded-md bg-rose-500/10 dark:bg-rose-950/25 border border-rose-500/30 dark:border-rose-500/35 space-y-1">
-                                <span className="text-[10px] font-mono uppercase text-rose-600 dark:text-rose-400 block font-bold tracking-wider">
-                                  Faxback Response:
-                                </span>
-                                <p className="text-xs font-mono font-medium text-foreground select-all leading-snug">
-                                  No patient found, please update your system
-                                </p>
-                              </div>
+                                <div className="p-2 rounded-md bg-rose-500/10 dark:bg-rose-950/25 border border-rose-500/30 dark:border-rose-500/35 space-y-1">
+                                  <span className="text-[10px] font-mono uppercase text-rose-600 dark:text-rose-400 block font-bold tracking-wider">
+                                    Faxback Response:
+                                  </span>
+                                  <p className="text-xs font-mono font-medium text-foreground select-all leading-snug">
+                                    No patient found, please update your system
+                                  </p>
+                                </div>
 
-                              <Button
-                                size="sm"
-                                variant="secondary"
-                                onClick={() => copyToClipboard("No patient found, please update your system", "Copied phrase")}
-                                className="text-xs h-7 px-2.5 gap-1.5 w-full font-medium bg-card/90 dark:bg-[#131924] hover:bg-muted/60 dark:bg-white/[0.05] active:scale-[0.97] transition-all duration-150 text-foreground/90 border border-border/70 dark:border-white/10 font-mono cursor-pointer shadow-2xs"
-                              >
-                                <Copy className="size-3" />
-                                Copy Phrase
-                              </Button>
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  onClick={() => copyToClipboard("No patient found, please update your system", "Copied phrase")}
+                                  className="text-xs h-7 px-2.5 gap-1.5 w-full font-medium bg-card/90 dark:bg-[#131924] hover:bg-muted/60 dark:bg-white/[0.05] active:scale-[0.97] transition-all duration-150 text-foreground/90 border border-border/70 dark:border-white/10 font-mono cursor-pointer shadow-2xs"
+                                >
+                                  <Copy className="size-3" />
+                                  Copy Phrase
+                                </Button>
+                              </div>
                             </div>
                           </div>
                         </div>

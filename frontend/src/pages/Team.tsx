@@ -244,10 +244,10 @@ export default function TeamPage() {
   const rawTabParam = searchParams.get("tab")?.toLowerCase();
   const tab: Tab =
     rawTabParam === "overview" ||
-    rawTabParam === "logs" ||
-    rawTabParam === "faxed-back" ||
-    rawTabParam === "categories" ||
-    rawTabParam === "activity"
+      rawTabParam === "logs" ||
+      rawTabParam === "faxed-back" ||
+      rawTabParam === "categories" ||
+      rawTabParam === "activity"
       ? (rawTabParam as Tab)
       : "overview";
 
@@ -532,8 +532,8 @@ export default function TeamPage() {
       const status = m.is_disabled
         ? "Disabled"
         : isTodayActive
-        ? "Active Today"
-        : "No Logs Today";
+          ? "Active Today"
+          : "No Logs Today";
       return [
         rank,
         `"${name}"`,
@@ -640,8 +640,8 @@ export default function TeamPage() {
             {setUserDisabled.isPending
               ? "Saving…"
               : disableTarget?.shouldDisable
-              ? "Disable account"
-              : "Re-enable account"}
+                ? "Disable account"
+                : "Re-enable account"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -922,10 +922,10 @@ export default function TeamPage() {
                   currentUserId={undefined}
                   today={today}
                   topDocsMax={2640}
-                  onSelectMember={() => {}}
-                  onToggleRole={() => {}}
-                  onToggleDisabled={() => {}}
-                  onDeleteRequest={() => {}}
+                  onSelectMember={() => { }}
+                  onToggleRole={() => { }}
+                  onToggleDisabled={() => { }}
+                  onDeleteRequest={() => { }}
                 />
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -943,9 +943,9 @@ export default function TeamPage() {
                       isMe={false}
                       rank={idx + 1}
                       relativePercent={Math.round((m.totalDocs / 2640) * 100)}
-                      onSelect={() => {}}
-                      onToggleRole={() => {}}
-                      onDeleteRequest={() => {}}
+                      onSelect={() => { }}
+                      onToggleRole={() => { }}
+                      onDeleteRequest={() => { }}
                     />
                   ))}
                 </div>
