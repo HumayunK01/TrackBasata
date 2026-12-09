@@ -373,6 +373,199 @@ export async function downloadPDF(
   doc.save(filename);
 }
 
+export interface TeamCategoryPdfItem {
+  label: string;
+  total: number;
+  topContributorName: string | null;
+  topContributorCount: number;
+}
+
+export async function downloadTeamCategoryTotalsPDF(opts: {
+  items: TeamCategoryPdfItem[];
+  grandTotal: number;
+  periodLabel: string;
+  filename: string;
+  exportedBy?: string;
+}) {
+  const [{ default: JsPDF }, { default: autoTable }] = await Promise.all([
+    import("jspdf"),
+    import("jspdf-autotable"),
+  ]);
+
+  const doc = new JsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const margin = 36;
+  const usableWidth = pageWidth - margin * 2;
+
+  // ── Header Logo ──
+  try {
+    const img = new Image();
+    img.src = "/lightlogo.png";
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    canvas.getContext("2d")!.drawImage(img, 0, 0);
+    const logoH = 26;
+    const logoW = (img.naturalWidth / img.naturalHeight) * logoH;
+    doc.addImage(canvas.toDataURL("image/png"), "PNG", pageWidth - margin - logoW, 30, logoW, logoH);
+  } catch {
+    // logo unavailable — skip it
+  }
+
+  // ── Header Titles ──
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(18);
+  doc.setTextColor(17, 24, 39);
+  doc.text("Team Totals by Category", margin, 46);
+
+  let metaY = 62;
+  if (opts.exportedBy) {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.setTextColor(55, 65, 81);
+    doc.text(`Prepared by: ${opts.exportedBy}`, margin, metaY);
+    metaY += 13;
+  }
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(107, 114, 128);
+  doc.text(`Period: ${opts.periodLabel}`, margin, metaY);
+  doc.text(
+    `Generated: ${new Date().toLocaleString("en-US", { timeZone: APP_TZ, dateStyle: "medium", timeStyle: "short" })}`,
+    pageWidth - margin,
+    metaY,
+    { align: "right" },
+  );
+
+  let y = metaY + 16;
+
+  // ── Summary Bar ──
+  const topCat = opts.items[0];
+  const metrics = [
+    { label: "TOTAL COMPLETED", value: `${opts.grandTotal.toLocaleString()} Docs` },
+    {
+      label: "CATEGORIES WORKED",
+      value: `${opts.items.length} ${opts.items.length === 1 ? "category" : "categories"}`,
+    },
+    {
+      label: "HIGHEST VOLUME",
+      value: topCat ? `${topCat.label} (${topCat.total.toLocaleString()})` : "—",
+    },
+  ];
+
+  const barH = 38;
+  const colW = usableWidth / metrics.length;
+
+  doc.setFillColor(249, 250, 251);
+  doc.setDrawColor(229, 231, 235);
+  doc.setLineWidth(0.75);
+  doc.roundedRect(margin, y, usableWidth, barH, 4, 4, "FD");
+
+  metrics.forEach((m, idx) => {
+    const colX = margin + idx * colW;
+    if (idx > 0) {
+      doc.setDrawColor(229, 231, 235);
+      doc.setLineWidth(0.5);
+      doc.line(colX, y + 6, colX, y + barH - 6);
+    }
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7);
+    doc.setTextColor(107, 114, 128);
+    doc.text(m.label, colX + 12, y + 13);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10.5);
+    doc.setTextColor(17, 24, 39);
+    doc.text(m.value, colX + 12, y + 28, { maxWidth: colW - 20 });
+  });
+
+  y += barH + 16;
+
+  // ── Category Totals Table ──
+  const body = opts.items.map((item, index) => [
+    String(index + 1),
+    item.label,
+    item.topContributorName
+      ? `${item.topContributorName} (${item.topContributorCount.toLocaleString()})`
+      : "—",
+    `${item.total.toLocaleString()} Docs`,
+  ]);
+
+  autoTable(doc, {
+    startY: y,
+    margin: { left: margin, right: margin },
+    head: [["#", "Category", "Most Completed By", "Completed"]],
+    body,
+    foot: [["", "Total Completed", "", `${opts.grandTotal.toLocaleString()} Docs`]],
+    theme: "plain",
+    styles: {
+      font: "helvetica",
+      fontSize: 9,
+      cellPadding: { top: 7, bottom: 7, left: 8, right: 8 },
+      textColor: [31, 41, 55],
+      lineColor: [229, 231, 235],
+      lineWidth: { bottom: 0.5 },
+    },
+    headStyles: {
+      fillColor: [243, 244, 246],
+      textColor: [17, 24, 39],
+      fontStyle: "bold",
+      fontSize: 8.5,
+      cellPadding: { top: 7, bottom: 7, left: 8, right: 8 },
+      lineColor: [209, 213, 219],
+      lineWidth: { top: 1, bottom: 1.5 },
+    },
+    alternateRowStyles: {
+      fillColor: [250, 250, 250],
+    },
+    bodyStyles: {
+      fillColor: [255, 255, 255],
+    },
+    footStyles: {
+      fillColor: [243, 244, 246],
+      textColor: [17, 24, 39],
+      fontStyle: "bold",
+      fontSize: 9.5,
+      lineColor: [156, 163, 175],
+      lineWidth: { top: 1.5, bottom: 1 },
+      cellPadding: { top: 7, bottom: 7, left: 8, right: 8 },
+    },
+    columnStyles: {
+      0: { cellWidth: 32, halign: "left" },
+      1: { halign: "left", fontStyle: "bold" },
+      2: { halign: "left" },
+      3: { cellWidth: 110, halign: "right", fontStyle: "bold" },
+    },
+    didParseCell: (data) => {
+      if ((data.section === "head" || data.section === "foot") && data.column.index === 3) {
+        data.cell.styles.halign = "right";
+      }
+    },
+    didDrawPage: () => {
+      const pageHeight = doc.internal.pageSize.getHeight();
+      doc.setDrawColor(229, 231, 235);
+      doc.setLineWidth(0.5);
+      doc.line(margin, pageHeight - 26, pageWidth - margin, pageHeight - 26);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(156, 163, 175);
+      doc.text("Basata Tracker · Team Totals by Category", margin, pageHeight - 14);
+      doc.text(
+        `Page ${doc.getCurrentPageInfo().pageNumber}`,
+        pageWidth - margin,
+        pageHeight - 14,
+        { align: "right" },
+      );
+    },
+  });
+
+  doc.save(opts.filename);
+}
+
 /**
  * Canonical fingerprint of a draft log for dirty-checking: zeros are ignored
  * (touching a counter back to 0 isn't a change), count keys are sorted so

@@ -116,6 +116,87 @@ export function useTeamProductivitySummary(today?: string) {
   });
 }
 
+export function useTeamProductivityRangeSummary(
+  startDate: string | null,
+  endDate: string | null,
+) {
+  const isAdmin = useIsAdmin();
+  const enabled = isAdmin && Boolean(startDate && endDate);
+
+  return useQuery<TeamProductivitySummary[]>({
+    queryKey: ["team_productivity_range_summary", startDate, endDate],
+    enabled,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const [fromDate, toDate] =
+        startDate! <= endDate! ? [startDate!, endDate!] : [endDate!, startDate!];
+
+      type PartialLog = Pick<DailyLog, "user_id" | "log_date" | "counts" | "is_off_day">;
+      const allRows: PartialLog[] = [];
+      const pageSize = 1000;
+      let offset = 0;
+      let directError: unknown = null;
+
+      while (true) {
+        const { data, error } = await supabase
+          .from("daily_logs")
+          .select("user_id, log_date, counts, is_off_day")
+          .eq("is_off_day", false)
+          .gte("log_date", fromDate)
+          .lte("log_date", toDate)
+          .order("log_date", { ascending: false })
+          .range(offset, offset + pageSize - 1);
+
+        if (error) {
+          directError = error;
+          break;
+        }
+        const batch = (data ?? []) as PartialLog[];
+        allRows.push(...batch);
+        if (batch.length < pageSize) break;
+        offset += pageSize;
+      }
+
+      if (directError) {
+        const { data: rpcLogs, error: rpcError } = await supabase.rpc("get_team_daily_logs", {
+          limit_count: 5000,
+        });
+        if (rpcError) throw rpcError;
+        for (const row of (rpcLogs ?? []) as DailyLog[]) {
+          if (!row.is_off_day && row.log_date >= fromDate && row.log_date <= toDate) {
+            allRows.push(row);
+          }
+        }
+      }
+
+      const userCats = new Map<string, Record<string, number>>();
+      for (const row of allRows) {
+        const counts = (row.counts ?? {}) as Record<string, number>;
+        let totals = userCats.get(row.user_id);
+        if (!totals) {
+          totals = {};
+          userCats.set(row.user_id, totals);
+        }
+        for (const [k, v] of Object.entries(counts)) {
+          if (typeof v === "number" && v > 0) {
+            totals[k] = (totals[k] ?? 0) + v;
+          }
+        }
+      }
+
+      return Array.from(userCats.entries()).map(([user_id, category_totals]) => ({
+        user_id,
+        total_docs: Object.values(category_totals).reduce((s, n) => s + n, 0),
+        days_worked: 0,
+        daily_avg: 0,
+        log_count: 0,
+        active_today: false,
+        category_totals,
+      }));
+    },
+  });
+}
+
 export function useTeamRecentLogs(daysBack: number = 14) {
   const isAdmin = useIsAdmin();
   return useQuery<DailyLog[]>({
